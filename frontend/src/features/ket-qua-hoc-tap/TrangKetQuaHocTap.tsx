@@ -279,7 +279,7 @@ export default function TrangKetQuaHocTap() {
       {showForm && (
         <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setShowForm(false); }}>
           <section aria-labelledby="create-outcome-title" aria-modal="true" className="form-dialog" role="dialog">
-            <header><div><span className="dialog-icon"><BieuTuong name="layers" size={20} /></span><div><h3 id="create-outcome-title">{editing ? `Sửa ${editing.kyHieu} — kết quả học tập` : "Thêm kết quả học tập"}</h3></div></div><button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setShowForm(false)} type="button"><BieuTuong name="x" size={19} /></button></header>
+            <header><div><span aria-hidden="true" className="dialog-accent" /><div><h3 id="create-outcome-title">{editing ? `Sửa ${editing.kyHieu} — kết quả học tập` : "Thêm kết quả học tập"}</h3></div></div><button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setShowForm(false)} type="button"><BieuTuong name="x" size={19} /></button></header>
             <form noValidate onSubmit={handleSubmit}>
               <div className="dialog-body">
                 {submitError && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{submitError}</span></div>}

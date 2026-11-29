@@ -67,4 +67,6 @@ public static class MaLoi
     public const string ImportPreviewNotFound = "IMPORT_PREVIEW_NOT_FOUND";
     public const string ImportPreviewExpired = "IMPORT_PREVIEW_EXPIRED";
     public const string QuestionMediaNotFound = "QUESTION_MEDIA_NOT_FOUND";
+    public const string QuestionImageInvalid = "QUESTION_IMAGE_INVALID";
+    public const string QuestionImageMarkerInvalid = "QUESTION_IMAGE_MARKER_INVALID";
 }

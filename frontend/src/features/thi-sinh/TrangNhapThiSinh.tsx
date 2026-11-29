@@ -118,7 +118,7 @@ export default function TrangNhapThiSinh() {
         <div><h2>Nhập thí sinh từ Excel</h2></div>
         <div className="heading-actions">
           <Link className="button button-secondary" to="/quan-tri/thi-sinh"><BieuTuong name="chevron-left" size={17} /> Thí sinh</Link>
-          <button className="button button-secondary" onClick={() => void taiTepMau()} type="button"><BieuTuong name="file" size={17} /> Tải tệp mẫu</button>
+          <button className="button button-secondary" onClick={() => void taiTepMau()} type="button"><BieuTuong name="download" size={17} /> Tải tệp mẫu</button>
         </div>
       </section>
 

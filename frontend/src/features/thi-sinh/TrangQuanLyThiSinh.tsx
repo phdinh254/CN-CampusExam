@@ -216,7 +216,7 @@ export default function TrangQuanLyThiSinh() {
       <section className="page-heading-row">
         <div><h2>Quản lý thí sinh</h2></div>
         <div className="heading-actions">
-          <Link className="button button-secondary" to="/quan-tri/thi-sinh/nhap"><BieuTuong name="file" size={17} /> Nhập từ Excel</Link>
+          <Link className="button button-secondary" to="/quan-tri/thi-sinh/nhap"><BieuTuong name="upload" size={17} /> Nhập từ Excel</Link>
           <button className="button button-primary" onClick={moThem} type="button"><BieuTuong name="plus" size={17} /> Thêm thí sinh</button>
         </div>
       </section>
@@ -255,7 +255,7 @@ export default function TrangQuanLyThiSinh() {
                       <td>
                         <div className="student-name-cell">
                           <span className={`avatar avatar-${tone(item.msts)}`}>{chuVietTat(item.hoTen)}</span>
-                          <div><strong>{item.hoTen}</strong><small>Sinh ngày {dinhDangNgaySinh(item.ngaySinh)}{item.gioiTinh && ` · ${GIOI_TINH[item.gioiTinh]}`}</small></div>
+                          <div><strong>{item.hoTen}</strong><small>{dinhDangNgaySinh(item.ngaySinh)}{item.gioiTinh && ` - ${GIOI_TINH[item.gioiTinh]}`}</small></div>
                         </div>
                       </td>
                       <td><strong className="question-code">{item.msts}</strong></td>
@@ -268,7 +268,7 @@ export default function TrangQuanLyThiSinh() {
                       <td>
                         <div className="row-actions">
                           <button aria-label={`Sửa ${item.msts}`} className="row-action" onClick={() => void moSua(item.msts)} title="Sửa hồ sơ" type="button"><BieuTuong name="edit" size={16} /></button>
-                          <button aria-label={`Cấp lại mật khẩu ${item.msts}`} className="row-action" onClick={() => { setConfirmError(null); setConfirm({ kind: "reset", item }); }} title="Cấp lại mật khẩu" type="button"><BieuTuong name="sparkles" size={16} /></button>
+                          <button aria-label={`Cấp lại mật khẩu ${item.msts}`} className="row-action" onClick={() => { setConfirmError(null); setConfirm({ kind: "reset", item }); }} title="Cấp lại mật khẩu" type="button"><BieuTuong name="key" size={16} /></button>
                           <button aria-label={item.trangThaiTaiKhoan === "hoat_dong" ? `Khóa ${item.msts}` : `Mở khóa ${item.msts}`} className="row-action" onClick={() => { setConfirmError(null); setConfirm({ kind: "toggle", item }); }} title={item.trangThaiTaiKhoan === "hoat_dong" ? "Khóa tài khoản" : "Mở khóa"} type="button"><BieuTuong name={item.trangThaiTaiKhoan === "hoat_dong" ? "lock" : "check"} size={16} /></button>
                           <button aria-label={`Xóa ${item.msts}`} className="row-action danger" onClick={() => { setConfirmError(null); setConfirm({ kind: "delete", item }); }} title="Xóa" type="button"><BieuTuong name="x" size={16} /></button>
                         </div>
@@ -302,7 +302,7 @@ export default function TrangQuanLyThiSinh() {
           <section aria-labelledby="student-dialog-title" aria-modal="true" className="form-dialog" role="dialog">
             <header>
               <div>
-                <span className="dialog-icon"><BieuTuong name="users" size={20} /></span>
+                <span aria-hidden="true" className="dialog-accent" />
                 <div><h3 id="student-dialog-title">{editor.mode === "create" ? "Thêm thí sinh" : `Sửa hồ sơ ${editor.msts}`}</h3></div>
               </div>
               <button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setEditor(null)} type="button"><BieuTuong name="x" size={19} /></button>

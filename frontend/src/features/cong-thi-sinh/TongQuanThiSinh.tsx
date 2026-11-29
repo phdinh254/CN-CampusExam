@@ -90,7 +90,7 @@ export default function TongQuanThiSinh() {
         </ol>
 
         <div className="cand-tips">
-          <strong><BieuTuong name="alert" size={16} /> Lưu ý</strong>
+          <strong><BieuTuong name="info" size={16} /> Lưu ý</strong>
           <ul>
             {luuY.map((dong) => <li key={dong}><BieuTuong name="check" size={14} /> <span>{dong}</span></li>)}
           </ul>

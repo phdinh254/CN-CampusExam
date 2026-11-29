@@ -228,7 +228,7 @@ export default function TrangBaoCaoKetQua() {
               ))}
             </select>
             <button aria-busy={dangXuat} className="button button-primary" disabled={dangXuat || !thongKe} onClick={xuatExcel} type="button">
-              <BieuTuong name="file" size={17} /> {dangXuat ? "Đang xuất…" : "Xuất Excel"}
+              <BieuTuong name="download" size={17} /> {dangXuat ? "Đang xuất…" : "Xuất Excel"}
             </button>
           </div>
         )}

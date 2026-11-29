@@ -24,12 +24,14 @@ public interface IDichVuLenhCauHoi
     /// <summary>Thêm câu hỏi; KQHT phải tồn tại và đang sử dụng.</summary>
     Task<KetQua<CauHoiChiTietDto>> TaoAsync(
         TaoCauHoiCommand command,
+        IReadOnlyList<TepHinhMoi> hinhMoi,
         CancellationToken cancellationToken);
 
     /// <summary>Sửa nội dung; lệch phiên bản trả <see cref="MaLoi.ConcurrencyConflict"/>.</summary>
     Task<KetQua<CauHoiChiTietDto>> SuaAsync(
         int maCH,
         SuaCauHoiCommand command,
+        IReadOnlyList<TepHinhMoi> hinhMoi,
         CancellationToken cancellationToken);
 
     /// <summary>Chuyển tự do hai chiều; đề đã sinh dùng bản sao nên không bị ảnh hưởng.</summary>

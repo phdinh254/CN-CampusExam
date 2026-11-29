@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
 import { HopThoaiXacNhan } from "../../components/HopThoaiXacNhan";
@@ -24,6 +24,19 @@ import {
   type LoiBieuMauCauHoi,
   type TrangThaiBieuMauCauHoi,
 } from "./bieuMauCauHoi";
+import {
+  LOAI_ANH,
+  VI_TRI_CUA_O,
+  chenTaiConTro,
+  chuanBiGui,
+  goKyHieu,
+  kyHieuMoi,
+  kyHieuTrongChu,
+  loiTepAnh,
+  soAnhMoiDangDung,
+  type HinhMoiTam,
+  type KhoaO,
+} from "./hinhBieuMau";
 
 const KICH_THUOC_TRANG = 20;
 
@@ -67,12 +80,34 @@ export default function TrangNganHangCauHoi() {
   const [formErrors, setFormErrors] = useState<LoiBieuMauCauHoi>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [hinhMoi, setHinhMoi] = useState<Map<number, HinhMoiTam>>(() => new Map());
+  const [loiAnh, setLoiAnh] = useState<Partial<Record<KhoaO, string>>>({});
+  const demHinhMoi = useRef(0);
+  const urlHinhMoi = useRef(new Set<string>());
+  const conTro = useRef<Partial<Record<KhoaO, number>>>({});
 
   const [confirm, setConfirm] = useState<{ kind: "toggle" | "delete"; item: CauHoiTomTat } | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmError, setConfirmError] = useState<string | null>(null);
 
   const lamMoi = useCallback(() => setReloadKey((value) => value + 1), []);
+
+  /** Bỏ ảnh mới chưa lưu và thu hồi object URL của chúng. */
+  const donHinhMoi = useCallback(() => {
+    urlHinhMoi.current.forEach((url) => URL.revokeObjectURL(url));
+    urlHinhMoi.current.clear();
+    demHinhMoi.current = 0;
+    conTro.current = {};
+    setHinhMoi(new Map());
+    setLoiAnh({});
+  }, []);
+
+  const dongEditor = useCallback(() => {
+    setEditor(null);
+    donHinhMoi();
+  }, [donHinhMoi]);
+
+  useEffect(() => () => urlHinhMoi.current.forEach((url) => URL.revokeObjectURL(url)), []);
 
   // Gõ tìm kiếm: chờ người dùng ngừng gõ 300 ms mới gọi API.
   useEffect(() => {
@@ -111,10 +146,10 @@ export default function TrangNganHangCauHoi() {
 
   useEffect(() => {
     if (!editor) return undefined;
-    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !submitting) setEditor(null); };
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !submitting) dongEditor(); };
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [editor, submitting]);
+  }, [editor, submitting, dongEditor]);
 
   const kqhtDangDung = kqhtList.filter((item) => item.trangThai === "dang_su_dung");
 
@@ -123,6 +158,7 @@ export default function TrangNganHangCauHoi() {
   }
 
   function moThem() {
+    donHinhMoi();
     setForm(taoFormTrong(maKQHT !== "" && kqhtDangDung.some((item) => item.maKQHT === maKQHT) ? maKQHT : ""));
     setFormErrors({});
     setSubmitError(null);
@@ -130,6 +166,7 @@ export default function TrangNganHangCauHoi() {
   }
 
   async function moSua(maCH: number) {
+    donHinhMoi();
     setFormErrors({});
     setSubmitError(null);
     setEditor({ mode: "edit", maCH, chiTiet: null });
@@ -147,6 +184,87 @@ export default function TrangNganHangCauHoi() {
     setFormErrors((current) => ({ ...current, [key]: undefined }));
   }
 
+  function chenAnh(khoa: KhoaO, files: FileList | null) {
+    if (!files || files.length === 0) return;
+    const ban = new Map(hinhMoi);
+    let chu = form[khoa];
+    let viTri = conTro.current[khoa] ?? null;
+    let soDangDung = soAnhMoiDangDung(form);
+    let loi: string | undefined;
+    for (const file of Array.from(files)) {
+      const thongBao = loiTepAnh(file, soDangDung);
+      if (thongBao) { loi = thongBao; break; }
+      const k = ++demHinhMoi.current;
+      const url = URL.createObjectURL(file);
+      urlHinhMoi.current.add(url);
+      ban.set(k, { k, file, url });
+      const kyHieu = kyHieuMoi(k);
+      const truoc = chu.length;
+      chu = chenTaiConTro(chu, viTri, kyHieu);
+      viTri = (viTri ?? truoc) + (chu.length - truoc);
+      soDangDung++;
+    }
+    conTro.current[khoa] = viTri ?? chu.length;
+    setHinhMoi(ban);
+    setLoiAnh((current) => ({ ...current, [khoa]: loi }));
+    capNhatForm(khoa, chu);
+  }
+
+  function xoaAnh(khoa: KhoaO, kyHieu: string) {
+    delete conTro.current[khoa];
+    setLoiAnh((current) => ({ ...current, [khoa]: undefined }));
+    capNhatForm(khoa, goKyHieu(form[khoa], kyHieu));
+  }
+
+  /** Ghi nhớ vị trí con trỏ của ô để chèn ảnh đúng chỗ sau khi bấm nút (ô đã mất focus). */
+  function ghiConTro(khoa: KhoaO, textarea: HTMLTextAreaElement) {
+    conTro.current[khoa] = textarea.selectionEnd;
+  }
+
+  /** Nút chèn ảnh và ảnh xem trước của một ô; danh sách ảnh suy ra từ ký hiệu trong chữ. */
+  function anhCuaO(khoa: KhoaO, nhan: string) {
+    const viTri = VI_TRI_CUA_O[khoa];
+    const dsKyHieu = kyHieuTrongChu(form[khoa], viTri);
+    return (
+      <>
+        <div className="qf-image-tools">
+          <label className={`qf-image-button${submitting ? " is-disabled" : ""}`}>
+            <input
+              accept={LOAI_ANH.join(",")}
+              aria-label={`Chèn ảnh vào ${nhan}`}
+              className="sr-only"
+              disabled={submitting}
+              multiple
+              onChange={(event) => { chenAnh(khoa, event.target.files); event.target.value = ""; }}
+              type="file"
+            />
+            <BieuTuong name="image" size={15} /> Chèn ảnh
+          </label>
+          {loiAnh[khoa] && <small className="field-error">{loiAnh[khoa]}</small>}
+        </div>
+        {dsKyHieu.length > 0 && (
+          <div className="question-image-grid qf-image-grid">
+            {dsKyHieu.map((kh, index) => {
+              const cu = kh.loai === "cu" ? editingDetail?.hinhAnh.find((hinh) => hinh.viTri === viTri && hinh.thuTu === kh.thuTu) : undefined;
+              const moi = kh.loai === "moi" ? hinhMoi.get(kh.k) : undefined;
+              return (
+                <figure key={`${kh.kyHieu}-${index}`}>
+                  {moi ? <img alt={`${nhan} – ảnh mới`} className="question-image" src={moi.url} />
+                    : cu ? <HinhCauHoi alt={cu.altText ?? `${TEN_VI_TRI[cu.viTri]} – hình ${cu.thuTu}`} url={cu.url} />
+                      : <span className="question-image-fallback">Không tìm thấy hình</span>}
+                  <figcaption>
+                    <code>{kh.kyHieu}</code>
+                    <button aria-label={`Xóa ảnh ${kh.kyHieu}`} className="qf-image-remove" disabled={submitting} onClick={() => xoaAnh(khoa, kh.kyHieu)} title="Xóa ảnh" type="button"><BieuTuong name="x" size={14} /></button>
+                  </figcaption>
+                </figure>
+              );
+            })}
+          </div>
+        )}
+      </>
+    );
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!editor) return;
@@ -157,21 +275,23 @@ export default function TrangNganHangCauHoi() {
 
     setSubmitting(true);
     try {
+      const { chu, tep } = chuanBiGui(form, hinhMoi);
+      const formGui = { ...form, ...chu };
       if (editor.mode === "create") {
-        const created = await cauHoiApi.tao(yeuCauTao(form));
+        const created = await cauHoiApi.tao(yeuCauTao(formGui), tep);
         setSuccess(`Đã thêm câu hỏi ${created.maCauHoi}.`);
       } else if (editor.chiTiet) {
-        const updated = await cauHoiApi.sua(editor.maCH, { ...noiDungGui(form), phienBan: editor.chiTiet.phienBan });
+        const updated = await cauHoiApi.sua(editor.maCH, { ...noiDungGui(formGui), phienBan: editor.chiTiet.phienBan }, tep);
         setSuccess(`Đã cập nhật câu hỏi ${updated.maCauHoi}.`);
       }
-      setEditor(null);
+      dongEditor();
       lamMoi();
     } catch (error) {
       if (error instanceof LoiApiHttp && error.code === "CONCURRENCY_CONFLICT") {
         setSubmitError("Câu hỏi vừa được sửa ở nơi khác. Đóng hộp thoại và mở lại để xem bản mới nhất.");
       } else if (error instanceof LoiApiHttp && Object.keys(error.errors).length > 0) {
         setFormErrors(loiTuServer(error.errors));
-        setSubmitError(error.errors.phienBan?.join(" ") ?? null);
+        setSubmitError((error.errors.phienBan ?? error.errors.hinhMoi ?? error.errors.duLieu)?.join(" ") ?? null);
       } else {
         setSubmitError(thongBaoLoi(error));
       }
@@ -213,7 +333,7 @@ export default function TrangNganHangCauHoi() {
       <section className="page-heading-row">
         <div><h2>Ngân hàng câu hỏi</h2></div>
         <div className="heading-actions">
-          <Link className="button button-secondary" to="/quan-tri/cau-hoi/nhap"><BieuTuong name="file" size={17} /> Nhập từ Word</Link>
+          <Link className="button button-secondary" to="/quan-tri/cau-hoi/nhap"><BieuTuong name="upload" size={17} /> Nhập từ Word</Link>
           <button className="button button-primary" disabled={kqhtDangDung.length === 0} onClick={moThem} title={kqhtDangDung.length === 0 ? "Cần ít nhất một KQHT đang sử dụng" : undefined} type="button">
             <BieuTuong name="plus" size={17} /> Thêm câu hỏi
           </button>
@@ -261,7 +381,7 @@ export default function TrangNganHangCauHoi() {
                   {(data?.duLieu ?? []).map((item) => (
                     <tr className={item.trangThai === "ngung_su_dung" ? "question-row-muted" : undefined} key={item.maCH}>
                       <td><strong className="question-code">{item.maCauHoi}</strong></td>
-                      <td><div className="question-cell"><strong>{item.tomTat}</strong><small>Trắc nghiệm · 4 phương án{item.coHinhAnh && <> · <span className="has-image">Có hình</span></>}</small></div></td>
+                      <td><div className="question-cell"><strong>{item.tomTat}</strong></div></td>
                       <td><span className="outcome-badge">KQHT {item.kqht.thuTu}</span></td>
                       <td><span className={`level-badge ${levelClass[item.maMD]}`}>{MUC_DO[item.maMD]}</span></td>
                       <td><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
@@ -298,14 +418,14 @@ export default function TrangNganHangCauHoi() {
       </section>
 
       {editor && (
-        <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setEditor(null); }}>
+        <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) dongEditor(); }}>
           <section aria-labelledby="question-dialog-title" aria-modal="true" className="form-dialog question-dialog" role="dialog">
             <header>
               <div>
-                <span className="dialog-icon"><BieuTuong name="book" size={20} /></span>
+                <span aria-hidden="true" className="dialog-accent" />
                 <div><h3 id="question-dialog-title">{editor.mode === "create" ? "Thêm câu hỏi" : `Sửa câu hỏi ${editingDetail?.maCauHoi ?? ""}`}</h3></div>
               </div>
-              <button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setEditor(null)} type="button"><BieuTuong name="x" size={19} /></button>
+              <button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => dongEditor()} type="button"><BieuTuong name="x" size={19} /></button>
             </header>
             <form noValidate onSubmit={handleSubmit}>
               <div className="dialog-body">
@@ -315,7 +435,7 @@ export default function TrangNganHangCauHoi() {
                 ) : (editor.mode === "create" || editingDetail) && (
                   <>
                     {editingDetail && editingDetail.soDeDaDung > 0 && (
-                      <div className="form-warning"><BieuTuong name="alert" size={16} /><span>Câu hỏi đã nằm trong {editingDetail.soDeDaDung} đề. Đề đã sinh giữ bản sao cũ; nội dung mới chỉ áp dụng cho đề sinh sau.</span></div>
+                      <div className="form-warning"><BieuTuong name="alert-triangle" size={16} /><span>Câu hỏi đã nằm trong {editingDetail.soDeDaDung} đề. Đề đã sinh giữ bản sao cũ; nội dung mới chỉ áp dụng cho đề sinh sau.</span></div>
                     )}
                     <section className="qf-section">
                       <div className="qf-section-head"><h4>Phân loại</h4>{editor.mode === "edit" && <small>Không đổi được sau khi tạo</small>}</div>
@@ -344,8 +464,9 @@ export default function TrangNganHangCauHoi() {
                     <section className="qf-section">
                       <div className="qf-section-head"><h4><label htmlFor="qf-noi-dung">Nội dung câu hỏi <em>*</em></label></h4><small>{form.noiDung.length}/{GIOI_HAN.noiDung}</small></div>
                       <div className="dialog-field qf-stem">
-                        <textarea autoFocus id="qf-noi-dung" maxLength={GIOI_HAN.noiDung} onChange={(event) => capNhatForm("noiDung", event.target.value)} placeholder="Nhập nội dung câu hỏi…" rows={4} value={form.noiDung} />
+                        <textarea autoFocus id="qf-noi-dung" maxLength={GIOI_HAN.noiDung} onChange={(event) => { capNhatForm("noiDung", event.target.value); ghiConTro("noiDung", event.currentTarget); }} onSelect={(event) => ghiConTro("noiDung", event.currentTarget)} placeholder="Nhập nội dung câu hỏi…" rows={4} value={form.noiDung} />
                         {formErrors.noiDung && <small className="field-error">{formErrors.noiDung}</small>}
+                        {anhCuaO("noiDung", "nội dung")}
                       </div>
                     </section>
 
@@ -362,8 +483,9 @@ export default function TrangNganHangCauHoi() {
                                 {dung ? <BieuTuong name="check" size={17} /> : dapAn}
                               </label>
                               <div className="qf-option-body">
-                                <textarea aria-label={`Phương án ${dapAn}`} maxLength={GIOI_HAN.phuongAn} onChange={(event) => capNhatForm(key, event.target.value)} placeholder={`Phương án ${dapAn}`} rows={2} value={form[key]} />
+                                <textarea aria-label={`Phương án ${dapAn}`} maxLength={GIOI_HAN.phuongAn} onChange={(event) => { capNhatForm(key, event.target.value); ghiConTro(key, event.currentTarget); }} onSelect={(event) => ghiConTro(key, event.currentTarget)} placeholder={`Phương án ${dapAn}`} rows={2} value={form[key]} />
                                 {formErrors[key] && <small className="field-error">{formErrors[key]}</small>}
+                                {anhCuaO(key, `phương án ${dapAn}`)}
                               </div>
                               {dung && <span className="qf-correct-tag">Đáp án đúng</span>}
                             </div>
@@ -373,26 +495,12 @@ export default function TrangNganHangCauHoi() {
                       {formErrors.dapAnDung && <small className="field-error">{formErrors.dapAnDung}</small>}
                     </section>
 
-                    {editingDetail && editingDetail.hinhAnh.length > 0 && (
-                      <div className="question-images">
-                        <span>Hình trong câu hỏi</span>
-                        <small className="field-help">Giữ nguyên mã hình trong nội dung khi sửa.</small>
-                        <div className="question-image-grid">
-                          {editingDetail.hinhAnh.map((hinh) => (
-                            <figure key={hinh.maTN}>
-                              <HinhCauHoi alt={hinh.altText ?? `${TEN_VI_TRI[hinh.viTri]} – hình ${hinh.thuTu}`} url={hinh.url} />
-                              <figcaption><code>{`{{media:${hinh.viTri}:${hinh.thuTu}}}`}</code></figcaption>
-                            </figure>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </>
                 )}
               </div>
               <footer className="qf-footer">
                 {!editorLoading && (editor.mode === "create" || editingDetail) && <span className="qf-summary">Đáp án đúng: <strong>{form.dapAnDung}</strong></span>}
-                <button className="button button-secondary" disabled={submitting} onClick={() => setEditor(null)} type="button">Hủy</button>
+                <button className="button button-secondary" disabled={submitting} onClick={() => dongEditor()} type="button">Hủy</button>
                 <button className="button button-primary" disabled={submitting || editorLoading || (editor.mode === "edit" && !editingDetail)} type="submit">
                   {submitting ? "Đang lưu…" : editor.mode === "create" ? <><BieuTuong name="plus" size={16} /> Thêm câu hỏi</> : <><BieuTuong name="check" size={16} /> Lưu thay đổi</>}
                 </button>

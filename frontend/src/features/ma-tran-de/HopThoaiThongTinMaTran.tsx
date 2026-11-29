@@ -35,7 +35,7 @@ export function HopThoaiThongTinMaTran({ tieuDe, nutXacNhan, tenMT = "", thoiGia
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onDong(); }}>
       <section aria-labelledby="matrix-info-title" aria-modal="true" className="form-dialog" role="dialog">
-        <header><div><span className="dialog-icon"><BieuTuong name="layers" size={20} /></span><div><h3 id="matrix-info-title">{tieuDe}</h3></div></div><button aria-label="Đóng" className="dialog-close" onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button></header>
+        <header><div><span aria-hidden="true" className="dialog-accent" /><div><h3 id="matrix-info-title">{tieuDe}</h3></div></div><button aria-label="Đóng" className="dialog-close" onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button></header>
         <form noValidate onSubmit={handleSubmit}>
           <div className="dialog-body">
             <label className="dialog-field full"><span>Tên ma trận <em>*</em></span><input autoFocus maxLength={200} onChange={(event) => { setTen(event.target.value); setLoi((x) => ({ ...x, tenMT: undefined })); }} placeholder="Ví dụ: Tin học cơ bản – giữa kỳ" value={ten} />{loi.tenMT && <small className="field-error">{loi.tenMT}</small>}<small className="field-counter">{ten.length}/200</small></label>

@@ -15,13 +15,21 @@
 
 .assign-exam-select { min-width: 280px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: inherit; font-size: var(--fs-body); }
 
-.assign-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; }
-.assign-summary-main h3 { margin: 8px 0 2px; color: var(--ink); font-size: var(--fs-section-title); }
-.assign-summary-main p { margin: 0; color: var(--muted); font-size: var(--fs-body); }
-.assign-facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.assign-facts > div { min-width: 110px; padding: 10px 14px; border-radius: 8px; background: var(--primary-soft); }
-.assign-facts dt { color: var(--muted); font-size: var(--fs-caption); }
-.assign-facts dd { margin: 2px 0 0; color: var(--ink); font-size: var(--fs-emphasis); font-weight: 700; }
+.assign-summary { padding: 0; }
+.assign-summary-main { padding: 14px 20px 12px; }
+/* Tên kỳ thi và trạng thái chung một dòng; tên dài thì cắt bằng dấu "…". */
+.assign-summary-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.assign-summary-main h3 { min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font-size: var(--fs-section-title); text-overflow: ellipsis; white-space: nowrap; }
+.assign-summary-title .exam-status { flex: none; }
+.assign-summary-main p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-body); }
+
+/* Thông tin kỳ thi: một dải ngang, các cột bằng nhau, ngăn bằng vạch dọc mảnh. */
+.assign-facts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--line); }
+.assign-facts > div { min-width: 0; padding: 14px 20px; }
+.assign-facts > div + div { border-left: 1px solid var(--line); }
+.assign-facts dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-caption); }
+.assign-facts dt svg { flex: none; color: var(--primary); }
+.assign-facts dd { margin: 4px 0 0; color: var(--ink); font-size: var(--fs-emphasis); font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .assign-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); gap: 16px; }
 .assign-step { padding: 20px; }
@@ -64,6 +72,12 @@
 
 @media (max-width: 900px) {
   .assign-grid { grid-template-columns: 1fr; }
+  /* Màn vừa: 2 cột, bỏ vạch dọc, kẻ ngang giữa các hàng. */
+  .assign-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .assign-facts > div + div { border-left: 0; }
+  .assign-facts > div { border-bottom: 1px solid var(--line); }
+  .assign-facts > div:nth-child(even) { border-left: 1px solid var(--line); }
+  .assign-facts > div:last-child { border-bottom: 0; }
 }
 @media (max-width: 600px) {
   .assign-paper { grid-template-columns: 1fr; }

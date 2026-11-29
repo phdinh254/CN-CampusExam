@@ -349,7 +349,7 @@ body { color: var(--ink); background: var(--canvas); font-size: var(--fs-body); 
 .live-stats strong { font-size: var(--fs-stat); line-height: var(--lh-tight); }
 .live-stats span, .live-clock > span, .live-clock small { font-size: var(--fs-caption); }
 .progress-cell strong, .candidate-count, .password-hint { font-size: var(--fs-caption); }
-.issue-list, .question-images > span, .question-image-fallback { font-size: var(--fs-caption); }
+.issue-list, .question-image-fallback { font-size: var(--fs-caption); }
 .outcome-letter { font-size: var(--fs-emphasis); }
 
 /*

@@ -203,16 +203,18 @@ export default function TrangGanDeThiSinh() {
         <>
           <section className="panel assign-summary">
             <div className="assign-summary-main">
-              <span className={`exam-status ${mauTrangThaiKyThi[chiTiet.trangThai]}`}>{nhanTrangThaiKyThi[chiTiet.trangThai]}</span>
-              <h3>{chiTiet.tenKT}</h3>
+              <div className="assign-summary-title">
+                <h3>{chiTiet.tenKT}</h3>
+                <span className={`exam-status ${mauTrangThaiKyThi[chiTiet.trangThai]}`}>{nhanTrangThaiKyThi[chiTiet.trangThai]}</span>
+              </div>
               <p>{chiTiet.monThi}</p>
             </div>
             <dl className="assign-facts">
-              <div><dt>Ngày thi</dt><dd>{gioThi?.ngay}</dd></div>
-              <div><dt>Giờ thi</dt><dd>{khungGio(chiTiet.tgBatDau, chiTiet.thoiLuong)}</dd></div>
-              <div><dt>Thời lượng</dt><dd>{chiTiet.thoiLuong} phút</dd></div>
-              <div><dt>Vào trễ tối đa</dt><dd>{chiTiet.soPhutChoVaoTre} phút</dd></div>
-              <div><dt>Phân đề</dt><dd>{nhanCachPhanDe[chiTiet.cachPhanDe]}</dd></div>
+              <div><dt><BieuTuong name="calendar" size={15} /> Ngày thi</dt><dd>{gioThi?.ngay}</dd></div>
+              <div><dt><BieuTuong name="clock" size={15} /> Giờ thi</dt><dd>{khungGio(chiTiet.tgBatDau, chiTiet.thoiLuong)}</dd></div>
+              <div><dt><BieuTuong name="timer" size={15} /> Thời lượng</dt><dd>{chiTiet.thoiLuong} phút</dd></div>
+              <div><dt><BieuTuong name="login" size={15} /> Vào trễ tối đa</dt><dd>{chiTiet.soPhutChoVaoTre} phút</dd></div>
+              <div><dt><BieuTuong name="layers" size={15} /> Phân đề</dt><dd>{nhanCachPhanDe[chiTiet.cachPhanDe]}</dd></div>
             </dl>
           </section>
 

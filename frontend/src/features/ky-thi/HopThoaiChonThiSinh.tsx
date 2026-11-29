@@ -97,7 +97,7 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
       <section aria-labelledby="pick-students-title" aria-modal="true" className="form-dialog pick-students-dialog" role="dialog">
         <header>
-          <div><span className="dialog-icon"><BieuTuong name="users" size={20} /></span><div><h3 id="pick-students-title">Thêm thí sinh vào kỳ thi</h3></div></div>
+          <div><span aria-hidden="true" className="dialog-accent" /><div><h3 id="pick-students-title">Thêm thí sinh vào kỳ thi</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
         </header>
         <div className="dialog-body">

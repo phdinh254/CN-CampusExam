@@ -211,7 +211,7 @@ export default function TrangTheoDoiThi() {
             <option value="">Chọn kỳ thi…</option>
             {dsKyThi.map((kt) => <option key={kt.maKT} value={kt.maKT}>{kt.tenKT} — {nhanTrangThaiKyThi[kt.trangThai]}</option>)}
           </select>
-          <button aria-label="Làm mới" className="button button-secondary" disabled={!maKT} onClick={lamMoi} type="button"><BieuTuong name="activity" size={16} /> Làm mới</button>
+          <button aria-label="Làm mới" className="button button-secondary" disabled={!maKT} onClick={lamMoi} type="button"><BieuTuong name="refresh" size={16} /> Làm mới</button>
         </div>
       </section>
 
@@ -282,7 +282,7 @@ export default function TrangTheoDoiThi() {
                         <td><span className={`status-dot ${lopTrangThaiThiSinh[ts.trangThai]}`}>{nhanTrangThaiThiSinh[ts.trangThai]}</span></td>
                         <td>{ts.maBL ? <div className="progress-cell"><span><i style={{ width: `${phanTram}%` }} /></span><strong>{ts.soCauDaLam}/{giamSat.tongSoCau}</strong></div> : <span className="muted-cell">—</span>}</td>
                         <td>{ts.tgVaoThi ? dinhDangGio.format(new Date(ts.tgVaoThi)) : <span className="muted-cell">—</span>}</td>
-                        <td>{ts.trangThai === "dang_thi" && ts.lanHoatDongCuoi ? <span className={imLang ? "monitor-idle" : undefined}>{imLang && <BieuTuong name="alert" size={14} />} {truocDay(gioServer - new Date(ts.lanHoatDongCuoi).getTime())}</span> : ts.tgNop ? `Nộp ${dinhDangGio.format(new Date(ts.tgNop))}` : <span className="muted-cell">—</span>}</td>
+                        <td>{ts.trangThai === "dang_thi" && ts.lanHoatDongCuoi ? <span className={imLang ? "monitor-idle" : undefined}>{imLang && <BieuTuong name="alert-triangle" size={14} />} {truocDay(gioServer - new Date(ts.lanHoatDongCuoi).getTime())}</span> : ts.tgNop ? `Nộp ${dinhDangGio.format(new Date(ts.tgNop))}` : <span className="muted-cell">—</span>}</td>
                         <td>{ts.hanNop ? <>{dinhDangGio.format(new Date(ts.hanNop))}{ts.phutCongThem > 0 && <small className="monitor-extra">+{ts.phutCongThem} phút</small>}</> : <span className="muted-cell">—</span>}</td>
                         <td>{ts.diem !== null ? <strong>{dinhDangDiem.format(ts.diem)}</strong> : <span className="muted-cell">—</span>}</td>
                         <td>

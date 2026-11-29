@@ -98,7 +98,7 @@ export function HopThoaiKyThi({ kyThi, onDong, onDaLuu }: Props) {
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
       <section aria-labelledby="exam-form-title" aria-modal="true" className="form-dialog exam-form-dialog" role="dialog">
         <header>
-          <div><span className="dialog-icon"><BieuTuong name="calendar" size={20} /></span><div><h3 id="exam-form-title">{kyThi ? "Sửa kỳ thi" : "Tạo kỳ thi"}</h3></div></div>
+          <div><span aria-hidden="true" className="dialog-accent" /><div><h3 id="exam-form-title">{kyThi ? "Sửa kỳ thi" : "Tạo kỳ thi"}</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
         </header>
         <form noValidate onSubmit={handleSubmit}>

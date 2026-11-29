@@ -1,5 +1,6 @@
 using CampusExam.Application.CauHoi;
 using CampusExam.Application.Common.Models;
+using CampusExam.Application.KetQua;
 using CampusExam.Domain.Entities;
 using CampusExam.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -9,9 +10,6 @@ namespace CampusExam.Infrastructure.Queries;
 public sealed class EfTruyXuatCauHoi(
     CampusExamDbContext dbContext) : ITruyXuatCauHoi
 {
-    /// <summary>Số ký tự nội dung hiển thị ở cột tóm tắt của bảng câu hỏi.</summary>
-    public const int DoDaiTomTat = 160;
-
     public async Task<TrangDuLieu<CauHoiTomTatDto>> GetPageAsync(
         TruyVanCauHoi truyVan,
         CancellationToken cancellationToken)
@@ -69,10 +67,7 @@ public sealed class EfTruyXuatCauHoi(
             {
                 x.CauHoi.MaCH,
                 x.CauHoi.MaCauHoi,
-                TomTat = x.CauHoi.NoiDung.Length > DoDaiTomTat
-                    ? x.CauHoi.NoiDung.Substring(0, DoDaiTomTat)
-                    : x.CauHoi.NoiDung,
-                DaiHon = x.CauHoi.NoiDung.Length > DoDaiTomTat,
+                x.CauHoi.NoiDung,
                 x.Kqht.MaKQHT,
                 x.Kqht.ThuTu,
                 x.Kqht.KyHieu,
@@ -88,7 +83,7 @@ public sealed class EfTruyXuatCauHoi(
             .Select(x => new CauHoiTomTatDto(
                 x.MaCH,
                 x.MaCauHoi,
-                x.DaiHon ? x.TomTat.TrimEnd() + "…" : x.TomTat,
+                QuyTacKetQua.RutGon(x.NoiDung),
                 new KqhtTomTatDto(x.MaKQHT, x.ThuTu, x.KyHieu),
                 x.MaMD,
                 (TrangThaiSuDung)x.TrangThai,

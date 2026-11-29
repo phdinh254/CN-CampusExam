@@ -10,6 +10,13 @@ import type {
   TruyVanCauHoi,
 } from "../../types/api";
 
+function formCauHoi(body: TaoCauHoiRequest | SuaCauHoiRequest, hinhMoi: File[]): FormData {
+  const form = new FormData();
+  form.append("duLieu", JSON.stringify(body));
+  for (const file of hinhMoi) form.append("hinhMoi", file);
+  return form;
+}
+
 export const cauHoiApi = {
   danhSach: (truyVan: TruyVanCauHoi, signal?: AbortSignal) =>
     khachHttp.get<TrangDuLieu<CauHoiTomTat>>("/cau-hoi", { query: truyVan, signal }),
@@ -18,10 +25,12 @@ export const cauHoiApi = {
 
   chiTiet: (maCH: number, signal?: AbortSignal) => khachHttp.get<CauHoiChiTiet>(`/cau-hoi/${maCH}`, { signal }),
 
-  tao: (body: TaoCauHoiRequest) => khachHttp.post<CauHoiChiTiet>("/cau-hoi", body),
+  /** Ảnh mới chèn vào chữ bằng `{{media:moi:K}}`, K đếm từ 1 theo thứ tự trong `hinhMoi`. */
+  tao: (body: TaoCauHoiRequest, hinhMoi: File[]) => khachHttp.post<CauHoiChiTiet>("/cau-hoi", formCauHoi(body, hinhMoi)),
 
-  /** Lệch `phienBan` trả lỗi `CONCURRENCY_CONFLICT`. */
-  sua: (maCH: number, body: SuaCauHoiRequest) => khachHttp.put<CauHoiChiTiet>(`/cau-hoi/${maCH}`, body),
+  /** Lệch `phienBan` trả lỗi `CONCURRENCY_CONFLICT`. Ảnh cũ không còn ký hiệu trong chữ bị xóa. */
+  sua: (maCH: number, body: SuaCauHoiRequest, hinhMoi: File[]) =>
+    khachHttp.put<CauHoiChiTiet>(`/cau-hoi/${maCH}`, formCauHoi(body, hinhMoi)),
 
   doiTrangThai: (maCH: number, trangThai: TrangThaiSuDung) =>
     khachHttp.patch<CauHoiChiTiet>(`/cau-hoi/${maCH}/trang-thai`, { trangThai }),

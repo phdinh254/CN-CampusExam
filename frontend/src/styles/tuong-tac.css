@@ -121,7 +121,6 @@
 }
 .pt-answers label:hover:not(.chon) { background: #F8FAFC; }
 .pt-overlay { animation: tt-fade 140ms ease both; }
-.pt-save { transition: color var(--dur-trans) ease, background-color var(--dur-trans) ease; }
 
 /* ---------- Giảm chuyển động theo cài đặt hệ điều hành ---------- */
 
@@ -153,3 +152,31 @@ select:not([multiple]):not([size]) {
 }
 select:not([multiple]):not([size]):disabled { cursor: not-allowed; opacity: .7; }
 select::-ms-expand { display: none; }
+
+/* Danh sách xổ xuống bo góc (Chrome/Edge 135+); trình duyệt khác giữ danh sách mặc định. */
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
+  select:not([multiple]):not([size]) { align-items: center; }
+  select::picker-icon { display: none; }
+
+  ::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 12px 28px rgba(32, 43, 60, .14);
+  }
+  select option {
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  select option::checkmark { display: none; }
+  select option:hover,
+  select option:focus-visible { outline: 0; background: var(--blue-soft); }
+  select option:checked { color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  select option:disabled { color: var(--muted); cursor: not-allowed; background: transparent; }
+}

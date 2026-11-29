@@ -2,7 +2,7 @@
  * Phòng thi: giao diện riêng, tối giản. Chỉ nạp khi vào phòng thi (BoCucPhongThi).
  * Nền trung tính, một màu nhấn, không bóng đổ hay hiệu ứng thừa để thí sinh tập trung vào câu hỏi.
  *
- * Thang chữ (desktop → ≤620px): câu hỏi 24 → 20, phương án 20 → 16, đồng hồ 32 → 24,
+ * Thang chữ (desktop → ≤620px): câu hỏi 20 → 18, phương án 18 → 16, đồng hồ 28 → 24,
  * chữ chung 16. Mỗi bộ chọn chỉ khai báo một lần; màn hình hẹp gom ở cuối tệp.
  */
 .pt {
@@ -31,7 +31,7 @@
 .pt-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 0 28px; border-bottom: 1px solid var(--pt-line); background: var(--pt-surface); }
 .pt-exam { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .pt-exam > div { display: grid; gap: 2px; min-width: 0; }
-.pt-exam strong { overflow: hidden; font-size: var(--fs-xl); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.pt-exam strong { overflow: hidden; font-size: var(--fs-lg); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .pt-exam small, .pt-candidate small { color: var(--pt-muted); font-size: var(--fs-base); }
 
 /* Đồng hồ: nhãn nhỏ, số lớn; không khung viền. */
@@ -40,7 +40,7 @@
 .pt-timer.nguy-cap { color: #A93333; }
 .pt-timer-label { display: inline-flex; align-items: center; gap: 6px; color: var(--pt-muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
 .pt-timer.sap-het .pt-timer-label, .pt-timer.nguy-cap .pt-timer-label { color: currentColor; }
-.pt-timer-value { font-size: var(--fs-4xl); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.pt-timer-value { font-size: var(--fs-3xl); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 
 /* Thông tin thí sinh luôn ở cột phải, ngăn với các nút bằng vạch dọc. */
 .pt-bar-end { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
@@ -48,11 +48,8 @@
 .pt-candidate { display: grid; gap: 2px; min-width: 0; margin: 0 0 0 6px; padding-left: 16px; border-left: 1px solid var(--pt-line); text-align: left; }
 .pt-candidate strong { overflow: hidden; font-size: var(--fs-md); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Trạng thái tự lưu. */
-.pt-save { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
-.pt-save-da_luu { color: #0F7A4E; background: #ECF8F2; }
-.pt-save-dang_luu, .pt-save-cho_luu { color: var(--pt-muted); background: rgba(127, 137, 154, .12); }
-.pt-save-mat_ket_noi { color: #A93333; background: #FDEFEF; }
+/* Cảnh báo mất kết nối: chỉ hiện khi tự lưu đang thất bại. */
+.pt-offline { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; color: #A93333; background: #FDEFEF; font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
 
 /* ---------- Vùng làm bài ---------- */
 .pt-body { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -62,16 +59,16 @@
 /* Câu hỏi nằm trong một khung trắng dùng gần hết chiều rộng vùng làm bài. */
 .pt-question { max-width: none; margin: 0; padding: 28px 32px 32px; border: 1px solid var(--pt-line); border-radius: 10px; background: var(--pt-surface); }
 .pt-question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--pt-line); }
-.pt-question-no { color: var(--pt-accent); font-size: var(--fs-lg); font-weight: 700; letter-spacing: .02em; }
+.pt-question-no { color: var(--pt-accent); font-size: var(--fs-md); font-weight: 700; letter-spacing: .02em; }
 .pt-question-no span { color: var(--pt-muted); font-weight: 500; }
 .pt-flag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--pt-line); border-radius: 6px; color: var(--pt-muted); background: transparent; font: inherit; font-size: var(--fs-md); font-weight: 600; cursor: pointer; }
 .pt-flag:hover { color: var(--pt-ink); background: var(--pt-surface); }
 .pt-flag.on { border-color: #F2CD94; color: #9A6212; background: var(--warning-soft); }
-.pt-question h1 { margin: 0 0 24px; font-size: var(--fs-2xl); font-weight: 600; line-height: var(--lh-relaxed); letter-spacing: 0; }
+.pt-question h1 { margin: 0 0 24px; font-size: var(--fs-xl); font-weight: 600; line-height: var(--lh-relaxed); letter-spacing: 0; }
 
 /* Phương án: đang chọn thì nền đậm hơn, chữ đậm. */
 .pt-answers { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.pt-answers label { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 14px 20px; border: 1px solid var(--pt-line); border-radius: 8px; background: var(--pt-surface); font-size: var(--fs-xl); line-height: var(--lh-normal); cursor: pointer; }
+.pt-answers label { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 14px 20px; border: 1px solid var(--pt-line); border-radius: 8px; background: var(--pt-surface); font-size: var(--fs-lg); line-height: var(--lh-normal); cursor: pointer; }
 .pt-answers label:hover { border-color: #C9D2DD; }
 .pt-answers label.chon { border-color: var(--pt-accent); background: #E3ECF6; box-shadow: inset 0 0 0 2px var(--pt-accent); }
 .pt-answers input { position: absolute; opacity: 0; pointer-events: none; }
@@ -80,7 +77,7 @@
 .pt-answers label.chon .pt-letter { border-color: var(--pt-accent); color: #fff; background: var(--pt-accent); }
 .pt-answer-text { flex: 1; padding-top: 1px; }
 .pt-answers label.chon .pt-answer-text { font-weight: 600; }
-.pt-answer-text .question-image, .pt-question h1 .question-image { display: block; max-width: min(100%, 520px); margin: 8px 0; }
+.pt-answer-text .question-image, .pt-question h1 .question-image { display: inline-block; max-width: min(100%, 520px); margin: 4px 4px; vertical-align: middle; }
 
 /* Nút chuyển câu nằm ngay dưới phương án. */
 .pt-question-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--pt-line); }
@@ -121,17 +118,24 @@
 /* ---------- Màn hình kết quả ngay sau khi nộp bài ---------- */
 .pt-result { display: grid; place-items: center; overflow-y: auto; padding: 32px 16px; }
 .pt-result-card { display: grid; justify-items: center; gap: 12px; width: min(560px, 100%); padding: 40px 36px; border: 1px solid var(--pt-line); border-radius: 12px; background: var(--pt-surface); text-align: center; }
-.pt-result-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; color: #fff; background: var(--success); }
+.pt-result-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; color: var(--success-text); background: var(--success-soft); }
 .pt-result-icon-info { color: var(--warning-text); background: #FDF5E8; }
 .pt-result-card h1 { margin: 6px 0 0; font-size: var(--fs-3xl); }
 .pt-result-meta { margin: 0; color: var(--pt-muted); font-size: var(--fs-md); }
-.pt-result-score { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: min(260px, 100%); margin: 14px 0 10px; }
-.pt-result-score > div { display: grid; justify-items: center; gap: 4px; padding: 20px 12px; border: 1px solid var(--pt-line); border-radius: 10px; background: var(--pt-bg); }
-.pt-result-score span { color: var(--pt-muted); font-size: var(--fs-md); font-weight: 600; }
-.pt-result-score strong { color: var(--pt-accent); font-size: var(--fs-display); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
-.pt-result-score small { color: var(--pt-muted); font-size: var(--fs-md); }
+
+/* Thông tin bài thi: mỗi mục một dòng, nhãn trái, giá trị phải. */
+.pt-result-info { display: grid; width: min(360px, 100%); margin: 6px 0 0; border-top: 1px solid var(--pt-line); }
+.pt-result-info > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--pt-line); }
+.pt-result-info dt { color: var(--pt-muted); font-size: var(--fs-md); }
+.pt-result-info dd { min-width: 0; margin: 0; font-size: var(--fs-md); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* Khung điểm: thành phần nổi bật nhất sau thông báo. */
+.pt-result-score { display: grid; justify-items: center; gap: 6px; width: min(360px, 100%); margin: 10px 0 4px; padding: 22px 16px; border-radius: 10px; background: var(--pt-accent-soft); }
+.pt-result-score span { color: var(--pt-muted); font-size: var(--fs-sm); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.pt-result-score strong { color: var(--pt-accent); font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
 .pt-result-hidden { margin: 10px 0; padding: 14px 16px; border-radius: 8px; color: var(--pt-muted); background: var(--pt-bg); font-size: var(--fs-md); }
-.pt-result-card .button { min-width: 200px; margin-top: 8px; }
+/* Nút cùng chiều rộng với khung điểm để các khối thẳng hàng. */
+.pt-result-card .button { width: min(360px, 100%); margin-top: 6px; border-radius: 8px; }
 
 /* ---------- Màn hình vừa: danh sách câu nằm dưới câu hỏi, cả vùng cuộn chung ---------- */
 @media (max-width: 900px) {
@@ -142,7 +146,7 @@
 }
 
 @media (max-width: 720px) {
-  .pt-save { display: none; }
+  .pt-offline { display: none; }
 }
 
 /* ---------- Màn hình hẹp: thanh trên một hàng (tên đề · đồng hồ) ---------- */
@@ -161,7 +165,7 @@
   .pt-main { padding: 12px 10px 20px; }
   .pt-question { padding: 18px 16px 20px; }
   .pt-question-no { font-size: var(--fs-md); }
-  .pt-question h1 { font-size: var(--fs-xl); }
+  .pt-question h1 { font-size: var(--fs-lg); }
   .pt-answers label { gap: 12px; min-height: 58px; padding: 12px 14px; font-size: var(--fs-md); }
   .pt-letter { width: 34px; height: 34px; }
   .pt-question-nav .button { min-width: 0; padding: 0 12px; }
@@ -169,5 +173,5 @@
   .pt-dialog-actions .button { flex: 1; min-width: 0; padding: 0 10px; }
   .pt-result-card { padding: 28px 18px; }
   .pt-result-card h1 { font-size: var(--fs-2xl); }
-  .pt-result-score strong { font-size: var(--fs-4xl); }
+  .pt-result-score strong { font-size: 48px; }
 }

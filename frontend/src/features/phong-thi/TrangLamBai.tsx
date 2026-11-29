@@ -72,7 +72,6 @@ export default function TrangLamBai() {
   const [dangNop, setDangNop] = useState(false);
   const [loiNop, setLoiNop] = useState<string | null>(null);
   const [trangThaiLuu, setTrangThaiLuu] = useState<TrangThaiLuu>("da_luu");
-  const [luuLuc, setLuuLuc] = useState<Date | null>(null);
   const [hanNop, setHanNop] = useState<number>(0);
   const [doLech, setDoLech] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -100,7 +99,6 @@ export default function TrangLamBai() {
     try {
       const kq = await toiApi.luu(maKT, { soThuTuLo: Date.now(), thayDoi: lo });
       setHanNop(new Date(kq.hanNop).getTime());
-      setLuuLuc(new Date(kq.luuLuc));
       setTrangThaiLuu(choLuu.current.size > 0 ? "cho_luu" : "da_luu");
     } catch (error) {
       // Trả lô về hàng chờ; thay đổi mới hơn của cùng câu được giữ.
@@ -256,12 +254,6 @@ export default function TrangLamBai() {
   const soDaTraLoi = [...traLoi.values()].filter((tl) => tl.dapAnChon).length;
   const soDanhDau = [...traLoi.values()].filter((tl) => tl.danhDau).length;
   const mucThoiGian = conLaiGiay <= 60 ? "nguy-cap" : conLaiGiay <= 5 * 60 ? "sap-het" : "";
-  const nhanLuu: Record<TrangThaiLuu, string> = {
-    da_luu: luuLuc ? `Đã lưu lúc ${dinhDangGio.format(luuLuc)}` : "Đã lưu",
-    dang_luu: "Đang lưu…",
-    cho_luu: "Chờ lưu…",
-    mat_ket_noi: "Mất kết nối, đang thử lại",
-  };
 
   return (
     <>
@@ -282,9 +274,9 @@ export default function TrangLamBai() {
         )}
 
         <div className="pt-bar-end">
-          {manHinh.loai === "lam_bai" && (
-            <span aria-live="polite" className={`pt-save pt-save-${trangThaiLuu}`}>
-              <BieuTuong name={trangThaiLuu === "mat_ket_noi" ? "alert" : "check"} size={14} /> {nhanLuu[trangThaiLuu]}
+          {manHinh.loai === "lam_bai" && trangThaiLuu === "mat_ket_noi" && (
+            <span className="pt-offline" role="alert">
+              <BieuTuong name="wifi-off" size={14} /> Mất kết nối, đang thử lại
             </span>
           )}
           <div className="pt-candidate">
@@ -299,7 +291,7 @@ export default function TrangLamBai() {
       {manHinh.loai === "loi" && (
         <main className="pt-result">
           <section aria-labelledby="pt-thong-bao" className="pt-result-card">
-            <span aria-hidden="true" className="pt-result-icon pt-result-icon-info"><BieuTuong name="alert" size={30} /></span>
+            <span aria-hidden="true" className="pt-result-icon pt-result-icon-info"><BieuTuong name="info" size={26} /></span>
             <h1 id="pt-thong-bao">{manHinh.tieuDe}</h1>
             <p className="pt-result-meta">{manHinh.noiDung}</p>
             <Link className="button button-primary button-lg" to={maKT ? `/thi-sinh/thi/${maKT}` : "/thi-sinh/thi/tham-gia"}>Về trang kỳ thi</Link>
@@ -310,17 +302,23 @@ export default function TrangLamBai() {
       {manHinh.loai === "ket_qua" && bai && (
         <main className="pt-result">
           <section aria-labelledby="pt-ket-qua" className="pt-result-card">
-            <span aria-hidden="true" className="pt-result-icon"><BieuTuong name="check" size={30} /></span>
-            <h1 id="pt-ket-qua">{manHinh.ketQua.trangThai === "he_thong_thu" ? "Hết giờ, hệ thống đã thu bài" : "Bạn đã nộp bài"}</h1>
-            <p className="pt-result-meta">{bai.kyThi.tenKT} · Mã đề {bai.kyThi.tenDeCon} · {manHinh.ketQua.trangThai === "he_thong_thu" ? "Thu" : "Nộp"} lúc {dinhDangGio.format(new Date(manHinh.ketQua.tgNop))}</p>
+            <span aria-hidden="true" className="pt-result-icon"><BieuTuong name="check" size={26} /></span>
+            <h1 id="pt-ket-qua">{manHinh.ketQua.trangThai === "he_thong_thu" ? "Hết giờ, hệ thống đã thu bài" : "Nộp bài thành công!"}</h1>
+            <p className="pt-result-meta">Bài làm của bạn đã được ghi nhận trên hệ thống.</p>
+            <dl className="pt-result-info">
+              <div><dt>Môn thi</dt><dd>{bai.kyThi.monThi}</dd></div>
+              <div><dt>Mã đề</dt><dd>{bai.kyThi.tenDeCon}</dd></div>
+              <div><dt>{manHinh.ketQua.trangThai === "he_thong_thu" ? "Thời gian thu" : "Thời gian nộp"}</dt><dd>{dinhDangGio.format(new Date(manHinh.ketQua.tgNop))}</dd></div>
+            </dl>
             {manHinh.ketQua.hienDiem && manHinh.ketQua.diem !== null ? (
               <div className="pt-result-score">
-                <div><span>Điểm</span><strong>{dinhDangDiem.format(manHinh.ketQua.diem)}</strong><small>/ 10</small></div>
+                <span>Điểm bài thi</span>
+                <strong>{dinhDangDiem.format(manHinh.ketQua.diem)}</strong>
               </div>
             ) : (
-              <p className="pt-result-hidden">Kỳ thi này không hiển thị điểm ngay. Bài làm của bạn đã được ghi nhận.</p>
+              <p className="pt-result-hidden">Kỳ thi này không hiển thị điểm ngay.</p>
             )}
-            <button className="button button-primary button-lg" onClick={() => navigate("/thi-sinh")} type="button">Về trang chủ</button>
+            <button className="button button-primary button-lg" onClick={() => navigate("/thi-sinh")} type="button"><BieuTuong name="home" size={18} /> Về trang chủ</button>
           </section>
         </main>
       )}
@@ -393,10 +391,10 @@ export default function TrangLamBai() {
             )}
             <div className="pt-map-actions">
               <button aria-controls="pt-bang-cau" aria-expanded={hienDanhSach} className="button button-secondary button-lg" onClick={() => setHienDanhSach((hien) => !hien)} type="button">
-                <BieuTuong name="dashboard" size={16} /> {hienDanhSach ? "Thu gọn danh sách" : "Danh sách câu"}
+                <BieuTuong name="grid" size={16} /> {hienDanhSach ? "Thu gọn danh sách" : "Danh sách câu"}
               </button>
               <button className="button button-primary button-lg" onClick={() => { setLoiNop(null); setXacNhanNop(true); }} type="button">
-                <BieuTuong name="file" size={16} /> Nộp bài
+                <BieuTuong name="send" size={16} /> Nộp bài
               </button>
             </div>
           </aside>

@@ -28,7 +28,7 @@ export function HopThoaiXacNhan({ title, children, confirmLabel, danger, busy, e
       <section aria-labelledby="confirm-dialog-title" aria-modal="true" className="form-dialog confirm-dialog" role="alertdialog">
         <header>
           <div>
-            <span className={`dialog-icon${danger ? " danger" : ""}`}><BieuTuong name="alert" size={20} /></span>
+            <span className={`dialog-icon${danger ? " danger" : ""}`}><BieuTuong name={danger ? "alert-triangle" : "info"} size={20} /></span>
             <h3 id="confirm-dialog-title">{title}</h3>
           </div>
           <button aria-label="Đóng" className="dialog-close" disabled={busy} onClick={onCancel} type="button"><BieuTuong name="x" size={19} /></button>
