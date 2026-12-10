@@ -59,8 +59,12 @@ export default function TrangNganHangCauHoi() {
   const [kqhtList, setKqhtList] = useState<KqhtDto[]>([]);
   const [query, setQuery] = useState("");
   const [tuKhoa, setTuKhoa] = useState("");
-  const [maKQHT, setMaKQHT] = useState<number | "">("");
   const [thamSoUrl] = useSearchParams();
+  // Mở từ trang Danh mục KQHT: ?maKQHT=<mã> lọc sẵn theo KQHT đó.
+  const [maKQHT, setMaKQHT] = useState<number | "">(() => {
+    const giaTri = Number(thamSoUrl.get("maKQHT"));
+    return Number.isInteger(giaTri) && giaTri > 0 ? giaTri : "";
+  });
   // Mở từ trang Mức độ câu hỏi: ?maMD=1|2|3 lọc sẵn theo mức độ.
   const [maMD, setMaMD] = useState<MaMucDo | "">(() => {
     const giaTri = Number(thamSoUrl.get("maMD"));
@@ -152,6 +156,8 @@ export default function TrangNganHangCauHoi() {
   }, [editor, submitting, dongEditor]);
 
   const kqhtDangDung = kqhtList.filter((item) => item.trangThai === "dang_su_dung");
+  // Tên KQHT theo mã, để cột KQHT chỉ hiện ký hiệu nhưng rê chuột vẫn thấy tên đầy đủ.
+  const tenKqht = new Map(kqhtList.map((item) => [item.maKQHT, item.tenKQHT]));
 
   function doiLoc<T>(setter: (value: T) => void) {
     return (value: T) => { setter(value); setTrang(1); };
@@ -352,7 +358,7 @@ export default function TrangNganHangCauHoi() {
           <div className="search-box"><BieuTuong name="search" size={18} /><input aria-label="Tìm câu hỏi" maxLength={200} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm mã hoặc nội dung" value={query} /></div>
           <select aria-label="Kết quả học tập" onChange={(event) => doiLoc(setMaKQHT)(event.target.value === "" ? "" : Number(event.target.value))} value={maKQHT}>
             <option value="">Tất cả KQHT</option>
-            {kqhtList.map((item) => <option key={item.maKQHT} value={item.maKQHT}>{item.kyHieu} — KQHT {item.thuTu}</option>)}
+            {kqhtList.map((item) => <option key={item.maKQHT} value={item.maKQHT}>{item.kyHieu} — {item.tenKQHT}</option>)}
           </select>
           <select aria-label="Mức độ" onChange={(event) => doiLoc(setMaMD)(event.target.value === "" ? "" : (Number(event.target.value) as MaMucDo))} value={maMD}>
             <option value="">Tất cả mức độ</option>
@@ -382,7 +388,7 @@ export default function TrangNganHangCauHoi() {
                     <tr className={item.trangThai === "ngung_su_dung" ? "question-row-muted" : undefined} key={item.maCH}>
                       <td><strong className="question-code">{item.maCauHoi}</strong></td>
                       <td><div className="question-cell"><strong>{item.tomTat}</strong></div></td>
-                      <td><span className="outcome-badge">KQHT {item.kqht.thuTu}</span></td>
+                      <td><span className="outcome-badge" title={tenKqht.get(item.kqht.maKQHT)}>{item.kqht.kyHieu}</span></td>
                       <td><span className={`level-badge ${levelClass[item.maMD]}`}>{MUC_DO[item.maMD]}</span></td>
                       <td><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
                       <td><span className="muted-cell">{dinhDangNgay(item.ngayCapNhat)}</span></td>

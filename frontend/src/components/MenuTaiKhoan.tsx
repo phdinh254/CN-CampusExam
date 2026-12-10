@@ -7,18 +7,20 @@ type MucTaiKhoan = { to: string; nhan: string; icon: TenBieuTuong };
 
 type MenuTaiKhoanProps = {
   hoTen: string;
-  /** Dòng phụ trong menu: vai trò hoặc mã số thí sinh. */
-  dongPhu: string;
+  /** Nhãn ngắn hiện dưới họ tên trên nút (màn rộng): vai trò hoặc mã số thí sinh. */
+  nhanNgan: string;
+  /** Các dòng thông tin thêm dưới họ tên ở đầu menu, vd. { nhan: "Mã số thí sinh", giaTri: "110123007" }. */
+  thongTin?: { nhan: string; giaTri: string; icon: TenBieuTuong }[];
   chuCai: string;
   muc: MucTaiKhoan[];
   onDangXuat: () => void;
 };
 
 /**
- * Cụm tài khoản trên header: mặc định chỉ có avatar và mũi tên; nhấn vào mở menu có họ tên, dòng phụ,
+ * Cụm tài khoản trên header: avatar, họ tên và vai trò (màn rộng) cùng mũi tên; nhấn mở menu có "Họ tên: …", các dòng thông tin thêm,
  * các liên kết tài khoản và Đăng xuất. Đóng khi chọn một mục, bấm ra ngoài hoặc nhấn Escape.
  */
-export function MenuTaiKhoan({ hoTen, dongPhu, chuCai, muc, onDangXuat }: MenuTaiKhoanProps) {
+export function MenuTaiKhoan({ hoTen, nhanNgan, thongTin = [], chuCai, muc, onDangXuat }: MenuTaiKhoanProps) {
   const [mo, setMo] = useState(false);
   const vungRef = useRef<HTMLDivElement>(null);
   const nutRef = useRef<HTMLButtonElement>(null);
@@ -56,14 +58,18 @@ export function MenuTaiKhoan({ hoTen, dongPhu, chuCai, muc, onDangXuat }: MenuTa
         title={hoTen}
         type="button"
       >
-        <span aria-hidden="true" className="avatar avatar-teal">{chuCai}</span>
-        <span aria-hidden="true" className="cand-caret"><BieuTuong name="chevron-down" size={15} /></span>
+        <span aria-hidden="true" className="avatar">{chuCai}</span>
+        <span aria-hidden="true" className="cand-user-info">
+          <strong>{hoTen}</strong>
+          <small>{nhanNgan}</small>
+        </span>
+        <span aria-hidden="true" className="cand-caret"><BieuTuong name="chevron-down" size={14} /></span>
       </button>
       {mo && (
         <div className="cand-user-menu" id={idMenu} role="menu">
           <div className="cand-user-menu-head">
-            <strong>{hoTen}</strong>
-            <small>{dongPhu}</small>
+            <p><BieuTuong name="user" size={16} /><span>Họ tên: <strong>{hoTen}</strong></span></p>
+            {thongTin.map((t) => <p key={t.nhan}><BieuTuong name={t.icon} size={16} /><span>{t.nhan}: <strong>{t.giaTri}</strong></span></p>)}
           </div>
           {muc.map((m) => (
             <Link key={m.to} onClick={() => setMo(false)} role="menuitem" to={m.to}><BieuTuong name={m.icon} size={16} /> {m.nhan}</Link>

@@ -7,12 +7,9 @@
 .student-shell { min-height: 100vh; background: #f5f7fb; }
 .student-content { width: min(1160px,calc(100% - 48px)); margin: 0 auto; padding: 32px 0 50px; }
 
-/* Khung quản trị: dải đầu trang và menu ngang dùng chung class cand-* với cổng thí sinh. */
+/* Khung quản trị: header dùng chung ThanhDieuHuong với cổng thí sinh. */
 .admin-shell { min-height: 100vh; background: #f5f7fb; }
 .admin-content { padding: 24px 16px 40px; }
-.admin-shell .cand-navbar a, .admin-shell .cand-navbar li > button { font-size: var(--fs-md); }
-.admin-shell .cand-caret { font-size: var(--fs-md); }
-.admin-shell .cand-nav-dropdown:nth-child(5) .cand-submenu { right: 0; left: auto; }
 @media (max-width: 620px) {
   .admin-content { padding: 18px 10px 32px; }
 }

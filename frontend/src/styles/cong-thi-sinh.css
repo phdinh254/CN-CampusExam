@@ -1,6 +1,6 @@
 /*
- * Cổng thí sinh: menu Trang chủ · Thi trực tuyến · Tài khoản cá nhân. Nạp từ BoCucThiSinh và BoCucQuanTri
- * (header và thanh menu dùng chung class cand-*).
+ * Cổng thí sinh: trang chủ, luồng dự thi, tài khoản. Nạp từ BoCucThiSinh và BoCucQuanTri
+ * (header nằm ở thanh-dieu-huong.css).
  *
  * Thang chữ thí sinh (desktop → ≤620px): tiêu đề trang 32 → 24 · tiêu đề khối 18 · nội dung, bảng, menu 16
  * (đầu cột bảng, badge 14) · nhãn nhỏ 12. Quy tắc riêng thí sinh viết dưới .student-shell và dùng
@@ -94,73 +94,7 @@
   .cand-timeline-body { padding-top: 5px; }
 }
 
-/* ---------- Header: dải navy (logo, tài khoản) và thanh điều hướng ngang có vạch ngăn dọc ---------- */
-.cand-header { position: static; top: 0; z-index: 20; background: var(--surface); }
-.cand-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 0 16px; color: #fff; background: var(--primary); }
-.cand-header .avatar { color: var(--primary); background: #fff; }
-
-/* Cụm logo: khoảng cách ≈ 1/4 biểu tượng. */
-.cand-brand { display: flex; align-items: center; gap: 10px; color: #fff; }
-.cand-brand-text { display: grid; gap: 2px; }
-.cand-brand-text strong { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -.01em; }
-
-/* Cụm tài khoản: avatar + mũi tên, nhấn mở menu (họ tên, liên kết tài khoản, đăng xuất). */
-.cand-user { position: relative; display: flex; align-items: center; min-width: 0; }
-.cand-user-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 6px 4px 4px; border: 0; border-radius: 8px; color: rgba(255,255,255,.85); background: transparent; cursor: pointer; }
-.cand-user-btn:hover, .cand-user-btn[aria-expanded="true"] { color: #fff; background: rgba(255,255,255,.1); }
-.cand-user-btn .avatar { width: 32px; height: 32px; border-radius: 8px; font-size: var(--fs-sm); }
-.cand-user-btn[aria-expanded="true"] .cand-caret { transform: rotate(180deg); }
-.cand-user-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.cand-user-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 40; display: grid; min-width: 240px; padding: 6px 0; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); box-shadow: 0 10px 28px rgba(32,43,60,.14); animation: tt-drop 160ms var(--ease-out) both; }
-.cand-user-menu-head { display: grid; gap: 2px; padding: 8px 16px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
-.cand-user-menu-head strong { font-size: var(--fs-base); }
-.cand-user-menu-head small { color: var(--muted); font-size: var(--fs-xs); }
-.cand-user-menu a, .cand-user-menu-logout { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border: 0; color: var(--ink); background: transparent; font: inherit; font-size: var(--fs-base); text-align: left; cursor: pointer; }
-.cand-user-menu a:hover, .cand-user-menu-logout:hover { background: var(--primary-soft); }
-.cand-user-menu-logout { margin-top: 6px; border-top: 1px solid var(--line); color: var(--danger); }
-.cand-user-menu-logout:hover { background: var(--danger-soft); }
-.cand-user-menu :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-
-/* Thanh menu: chỉ thanh này dính khi cuộn. */
-.cand-navbar { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: #F3F7FC; }
-.cand-navbar ul { display: flex; align-items: stretch; margin: 0; padding: 0 16px; list-style: none; }
-.cand-navbar li { position: relative; display: flex; }
-.cand-navbar li + li::before { content: ""; position: absolute; top: 50%; left: 0; width: 1px; height: 18px; transform: translateY(-50%); background: rgba(22,59,101,.2); }
-.cand-navbar a, .cand-navbar li > button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 0; color: #4A5260; background: transparent; font: inherit; font-size: var(--fs-base); font-weight: 500; white-space: nowrap; cursor: pointer; }
-.cand-navbar li:first-child > a { padding-left: 4px; }
-.cand-navbar a:hover, .cand-navbar li > button:hover { color: var(--primary); background: rgba(22,59,101,.05); }
-.cand-navbar a.active, .cand-navbar li > button.active { color: var(--primary); font-weight: 600; }
-.cand-navbar a.active::after, .cand-navbar li > button.active::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: var(--primary); }
-.cand-navbar :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-.cand-caret { font-size: var(--fs-xs); }
-.cand-nav-flat { display: none !important; }
-.cand-submenu { position: absolute; top: 100%; left: 0; z-index: 30; display: grid; min-width: 230px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 8px 20px rgba(32,43,60,.08); }
-.cand-submenu a { min-height: 42px; padding: 0 16px; border-bottom: 1px solid #EEF1F5; }
-.cand-submenu a:last-child { border-bottom: 0; }
-.cand-submenu a.active::after { display: none; }
-
-/* Điện thoại: menu phẳng cuộn ngang nếu thiếu chỗ. */
-@media (max-width: 620px) {
-  .cand-topbar { min-height: 52px; padding: 0 10px; }
-  .cand-brand, .cand-brand-text { min-width: 0; }
-  .cand-brand-text { gap: 4px; }
-  .cand-brand-text strong { font-size: var(--fs-md); }
-  .cand-navbar ul { padding: 0; overflow-x: auto; scrollbar-width: none; }
-  .cand-navbar ul::-webkit-scrollbar { display: none; }
-  .cand-nav-dropdown { display: none !important; }
-  .cand-nav-flat { display: flex !important; }
-  .cand-navbar a { padding: 0 14px; }
-  .cand-navbar li:first-child > a { padding-left: 14px; }
-}
-
 /* ---------- Thang chữ riêng của thí sinh (áp cho mọi trang cổng thí sinh) ---------- */
-.student-shell .cand-navbar a,
-.student-shell .cand-navbar li > button { padding: 0 20px; font-size: var(--fs-student-body); }
-.student-shell .cand-navbar a svg,
-.student-shell .cand-navbar li > button svg { width: 18px; height: 18px; }
-.student-shell .cand-navbar li + li::before { height: 20px; }
-.student-shell .cand-submenu a { min-height: 46px; font-size: var(--fs-student-body); }
-
 .student-shell .cand-page-head h1 { line-height: var(--lh-tight); }
 .student-shell .cand-page-head h1,
 .student-shell .cand-welcome h1 { font-size: var(--fs-4xl); }
@@ -198,7 +132,6 @@
 .student-shell .row-link { padding: 8px 14px; font-size: var(--fs-student-body); }
 
 @media (max-width: 620px) {
-  .student-shell .cand-navbar a { padding: 0 16px; }
   .student-shell .cand-page-head h1,
   .student-shell .cand-welcome h1 { font-size: var(--fs-2xl); }
   .student-shell .panel-heading { padding: 16px 16px 12px; }
@@ -273,59 +206,4 @@
   .cand-id-tags span { font-size: var(--fs-base); }
   .cand-security-foot { padding: 4px 16px 18px; }
   .cand-security-foot .button { justify-self: stretch; }
-}
-
-/* ---------- Header một thanh 56px (logo · menu · tài khoản) trên màn đủ rộng ----------
- * Giữ nguyên DOM: .cand-topbar dùng display: contents để logo và khối tài khoản thành ô lưới của header,
- * thanh menu nằm cột giữa. Màn hẹp hơn ngưỡng vẫn là hai tầng như cũ.
- * Ngưỡng đo theo bề rộng thực của logo + menu + tài khoản: thí sinh (3 mục) từ 1080px, quản trị (5 mục) từ 1440px.
- */
-@media (min-width: 1080px) {
-  .student-shell .cand-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; min-height: 56px; padding: 0 16px; column-gap: 24px; background: var(--primary); position: sticky; top: 0; z-index: 20; }
-  .student-shell .cand-topbar { display: contents; }
-  .student-shell .cand-brand { grid-column: 1; grid-row: 1; }
-  .student-shell .cand-user { grid-column: 3; grid-row: 1; }
-  .student-shell .cand-navbar { position: static; grid-column: 2; grid-row: 1; border: 0; background: transparent; }
-  .student-shell .cand-navbar ul { height: 100%; padding: 0; }
-  .student-shell .cand-navbar ul > li > a,
-  .student-shell .cand-navbar ul > li > button { min-height: 56px; padding: 0 16px; color: rgba(255,255,255,.82); font-size: var(--fs-base); }
-  .student-shell .cand-navbar li:first-child > a { padding-left: 16px; }
-  .student-shell .cand-navbar ul > li > a:hover:not(.active),
-  .student-shell .cand-navbar ul > li > button:hover { color: #fff; background: rgba(255,255,255,.08); }
-  .student-shell .cand-navbar ul > li > a.active,
-  .student-shell .cand-navbar ul > li > button.active { color: #fff; }
-  .student-shell .cand-navbar ul > li > a.active::after,
-  .student-shell .cand-navbar ul > li > button.active::after { bottom: 0; background: #fff; }
-  .student-shell .cand-navbar li + li::before { background: rgba(255,255,255,.2); }
-  .student-shell .cand-navbar :focus-visible { outline-color: #fff; }
-  .student-shell .cand-submenu a { color: var(--ink); }
-}
-@media (min-width: 1440px) {
-  .admin-shell .cand-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; min-height: 56px; padding: 0 16px; column-gap: 24px; background: var(--primary); position: sticky; top: 0; z-index: 20; }
-  .admin-shell .cand-topbar { display: contents; }
-  .admin-shell .cand-brand { grid-column: 1; grid-row: 1; }
-  .admin-shell .cand-user { grid-column: 3; grid-row: 1; }
-  .admin-shell .cand-navbar { position: static; grid-column: 2; grid-row: 1; border: 0; background: transparent; }
-  .admin-shell .cand-navbar ul { height: 100%; padding: 0; }
-  .admin-shell .cand-navbar ul > li > a,
-  .admin-shell .cand-navbar ul > li > button { min-height: 56px; padding: 0 14px; color: rgba(255,255,255,.82); font-size: var(--fs-base); }
-  .admin-shell .cand-navbar li:first-child > a { padding-left: 14px; }
-  .admin-shell .cand-navbar ul > li > a:hover:not(.active),
-  .admin-shell .cand-navbar ul > li > button:hover { color: #fff; background: rgba(255,255,255,.08); }
-  .admin-shell .cand-navbar ul > li > a.active,
-  .admin-shell .cand-navbar ul > li > button.active { color: #fff; }
-  .admin-shell .cand-navbar ul > li > a.active::after,
-  .admin-shell .cand-navbar ul > li > button.active::after { bottom: 0; background: #fff; }
-  .admin-shell .cand-navbar li + li::before { background: rgba(255,255,255,.2); }
-  .admin-shell .cand-navbar :focus-visible { outline-color: #fff; }
-  .admin-shell .cand-submenu a { color: var(--ink); }
-}
-
-/* Quản trị 621–1099px: 5 menu thả xuống không đủ chỗ, dùng danh sách phẳng cuộn ngang như điện thoại. */
-@media (max-width: 1099px) {
-  .admin-shell .cand-navbar ul { overflow-x: auto; scrollbar-width: none; }
-  .admin-shell .cand-navbar ul::-webkit-scrollbar { display: none; }
-  .admin-shell .cand-nav-dropdown { display: none !important; }
-  .admin-shell .cand-nav-flat { display: flex !important; }
-  .admin-shell .cand-navbar a { white-space: nowrap; }
 }

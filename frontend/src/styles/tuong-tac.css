@@ -14,7 +14,7 @@
 /* ---------- Hover và chuyển trạng thái của thành phần bấm được ---------- */
 
 .button, .row-action, .icon-button, .dialog-close, .pagination button, .row-link, .select-button,
-.cand-navbar a, .cand-navbar li > button, .cand-submenu a,
+.cand-user-menu a, .cand-user-menu-logout,
 .paper-tabs button, .segmented button, .matrix-chip, .matrix-preset, .monitor-stat, .quick-action,
 .stat-link, .back-link, .exam-overview-link, .matrix-name strong, .success-banner button,
 .assign-page > .form-alert button {
@@ -34,12 +34,6 @@
 }
 .pagination button:hover:not(:disabled) { border-color: #B9C6D6; color: var(--primary); background: var(--primary-soft); }
 .icon-button:hover { background: var(--primary-soft); }
-
-/* Thanh điều hướng quản trị: hover nền nhạt, mục đang chọn có gạch chân (đã có). */
-.cand-navbar a:hover:not(.active) { color: var(--primary); background: rgba(22, 59, 101, .05); }
-.cand-submenu a:hover { background: var(--primary-soft); }
-.cand-caret { display: inline-block; transition: transform var(--dur-trans) var(--ease-out); }
-.cand-navbar li > button[aria-expanded="true"] .cand-caret { transform: rotate(180deg); }
 
 /* Tab, nhóm nút chọn. */
 .paper-tabs button:hover:not(.active) { border-color: #B9C6D6; color: var(--ink); }
@@ -85,7 +79,6 @@
 
 .dialog-backdrop { animation: tt-fade var(--dur-modal) ease both; }
 .dialog-backdrop > .form-dialog { animation: tt-rise var(--dur-modal) var(--ease-out) both; }
-.cand-submenu { animation: tt-drop 160ms var(--ease-out) both; }
 .success-banner, .page-stack > .form-alert, .matrix-savebar .field-error, .paper-result {
   animation: tt-drop var(--dur-trans) var(--ease-out) both;
 }

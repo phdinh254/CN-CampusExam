@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { BieuTuong } from "../../components/BieuTuong";
 import { LoiApiHttp } from "../../services/khachHttp";
@@ -48,7 +49,10 @@ function thongBaoLoi(error: unknown) {
   return "Không thể tải dữ liệu. Vui lòng thử lại.";
 }
 
+const duongDanCauHoi = (maKQHT: number) => `/quan-tri/cau-hoi?maKQHT=${maKQHT}`;
+
 export default function TrangKetQuaHocTap() {
+  const navigate = useNavigate();
   const [items, setItems] = useState<KqhtDto[]>([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"tat_ca" | TrangThaiSuDung>("tat_ca");
@@ -251,9 +255,10 @@ export default function TrangKetQuaHocTap() {
                 <thead><tr><th>KÝ HIỆU</th><th>KẾT QUẢ HỌC TẬP</th><th>QUY ƯỚC MÃ CÂU HỎI</th><th>THỨ TỰ</th><th>CÂU HỎI</th><th>TRẠNG THÁI</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {visibleItems.map((item) => (
-                    <tr key={item.maKQHT}>
+                    // Bấm vào dòng (trừ các nút thao tác) mở danh sách câu hỏi của KQHT đó; tên KQHT là liên kết cho bàn phím.
+                    <tr className="outcome-row" key={item.maKQHT} onClick={(event: MouseEvent<HTMLTableRowElement>) => { if (!(event.target as HTMLElement).closest("button, a")) navigate(duongDanCauHoi(item.maKQHT)); }}>
                       <td><span className="outcome-letter">{item.kyHieu}</span></td>
-                      <td><div className="outcome-name"><strong>{item.tenKQHT}</strong><small>{item.moTa || "Chưa có mô tả"}</small></div></td>
+                      <td><div className="outcome-name"><Link title="Xem câu hỏi của KQHT này" to={duongDanCauHoi(item.maKQHT)}><strong>{item.tenKQHT}</strong></Link><small>{item.moTa || "Chưa có mô tả"}</small></div></td>
                       <td><code>{item.kyHieu}1-1</code></td>
                       <td><span className="order-chip">{item.thuTu.toString().padStart(2, "0")}</span></td>
                       <td><span className="muted-cell">{item.soCauHoi}</span></td>

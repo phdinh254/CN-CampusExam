@@ -12,6 +12,10 @@
 .outcome-letter { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #D6E6F6; border-radius: 9px; color: var(--primary); background: #f3f2ff; font-size: var(--fs-md); font-weight: 800; }
 .outcome-name { display: grid; gap: 5px; max-width: 540px; }
 .outcome-name strong { font-size: var(--fs-base); line-height: var(--lh-snug); }
+/* Dòng KQHT bấm được: mở danh sách câu hỏi đã lọc theo KQHT. */
+.outcome-row { cursor: pointer; }
+.outcome-name a { justify-self: start; color: var(--ink); }
+.outcome-row:hover .outcome-name a, .outcome-name a:focus-visible { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
 .outcome-name small { overflow: hidden; color: var(--muted); font-size: var(--fs-xs); line-height: var(--lh-snug); white-space: nowrap; text-overflow: ellipsis; }
 .outcomes-table code { display: block; width: fit-content; padding: 5px 8px; border-radius: 6px; color: #2878C7; background: #f1f1fd; font-family: inherit; font-size: var(--fs-xs); font-weight: 700; line-height: var(--lh-tight); }
 .order-chip { display: inline-grid; place-items: center; min-width: 28px; height: 25px; padding-inline: 7px; border: 1px solid #e1e5ec; border-radius: 7px; color: #5f697a; background: #fafbfc; font-size: var(--fs-xs); font-weight: 800; }

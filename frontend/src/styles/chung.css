@@ -252,12 +252,8 @@ body { color: var(--ink); background: var(--canvas); font-size: var(--fs-body); 
 .panel-heading > a { flex: none; white-space: nowrap; }
 
 
-/* Logo CampusExam: biểu tượng chữ C + dấu tick, phần "Exam" của chữ logo tô xanh nhạt trên nền tối. */
+/* Logo CampusExam: biểu tượng chữ C + dấu tick. */
 .ce-logo { display: block; flex: none; }
-.brand-exam { font-style: normal; font-weight: inherit; color: #93C5FD; }
-@media (max-width: 620px) {
-  .cand-logo { width: 32px; height: 32px; }
-}
 
 /* Nút hiện/ẩn mật khẩu (icon con mắt): màu xám, đậm lên khi rê chuột. */
 .photo-input button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--muted); }
