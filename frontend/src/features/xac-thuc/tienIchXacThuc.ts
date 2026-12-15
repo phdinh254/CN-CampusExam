@@ -8,6 +8,12 @@ const TRANG_CHU: Record<VaiTro, string> = {
   THISINH: "/thi-sinh",
 };
 
+/** Trang mở ngay sau đăng nhập: thí sinh vào thẳng trang Tham gia thi. */
+const TRANG_SAU_DANG_NHAP: Record<VaiTro, string> = {
+  ADMIN: "/quan-tri",
+  THISINH: "/thi-sinh/thi/tham-gia",
+};
+
 export function trangChuTheoVaiTro(vaiTro: VaiTro): string {
   return TRANG_CHU[vaiTro];
 }
@@ -18,7 +24,7 @@ export function duongDanSauDangNhap(taiKhoan: TaiKhoanHienTai, trangYeuCau?: str
   if (trangYeuCau && (trangYeuCau === trangChu || trangYeuCau.startsWith(`${trangChu}/`))) {
     return trangYeuCau;
   }
-  return trangChu;
+  return TRANG_SAU_DANG_NHAP[taiKhoan.vaiTro];
 }
 
 /** "Nguyễn Minh Long" → "ML"; "admin" → "A". */

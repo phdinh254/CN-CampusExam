@@ -92,9 +92,14 @@
 .tq-activity-user { overflow: hidden; color: var(--ink); font-size: var(--fs-body); text-overflow: ellipsis; white-space: nowrap; }
 .tq-activity-row time { display: grid; justify-items: end; gap: 2px; color: var(--ink); font-size: var(--fs-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tq-activity-row time small { color: var(--muted); font-size: var(--fs-micro); font-variant-numeric: tabular-nums; }
-.tq-activity-dialog { width: min(860px, 100%); display: flex; flex-direction: column; }
-.tq-activity-dialog .dialog-body { overflow-y: auto; }
-.tq-activity-dialog .tq-activity-head { position: sticky; top: 0; z-index: 1; background: #fff; }
+.tq-activity-dialog { width: min(960px, 100%); display: flex; flex-direction: column; }
+/* Trong hộp thoại: thu hẹp cột người/thời gian và cho chi tiết xuống dòng để không bị cắt tên file. */
+@media (min-width: 861px) { .tq-activity-dialog .tq-activity-row { grid-template-columns: 96px minmax(0, 1fr) 130px 112px; gap: 16px; } }
+.tq-activity-dialog .tq-activity-main span { overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+/* Không đệm trên: hàng tiêu đề dính sát mép khung cuộn, dòng cuộn qua không lộ phía trên. */
+.tq-activity-dialog .dialog-body { overflow-y: auto; padding-top: 0; }
+.tq-activity-dialog .tq-activity-head { position: sticky; top: 0; z-index: 1; padding-top: 16px; border-bottom: 1px solid #EEF1F5; background: #fff; }
+.tq-activity-dialog .tq-activity-head + .tq-activity-row { border-top: 0; }
 .tq-activity-dialog .tq-activity-dialog-foot { justify-content: space-between; color: var(--muted); font-size: var(--fs-caption); }
 
 /* Badge loại hoạt động: mỗi nhóm một màu (đều đạt tương phản ≥ 4,5:1). */
