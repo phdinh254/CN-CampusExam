@@ -4,7 +4,7 @@
 
 # CampusExam
 
-**Hệ thống thi trắc nghiệm tập trung tại phòng máy của trường.**
+**XÂY DỰNG HỆ THỐNG TỔ CHỨC THI TRẮC NGHIỆM TRÊN MÁY TÍNH**
 
 Từ ngân hàng câu hỏi nhập bằng Word, ma trận đề, sinh đề gốc và đề con, đến tổ chức kỳ thi,
 theo dõi phòng thi và báo cáo kết quả: tất cả trong một hệ thống, máy chủ giữ đồng hồ chính thức.
