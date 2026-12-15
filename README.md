@@ -149,7 +149,8 @@ sequenceDiagram
   KQHT ngừng sử dụng không nhận câu hỏi mới; KQHT đã có câu hỏi không xóa được.
 - **3 mức độ:** `1` dễ, `2` trung bình, `3` khó.
 - **Nhập từ Word (`.docx`)** theo mẫu bảng 6 cột:
-  - mỗi ô nội dung được tách thành câu hỏi và 4 phương án A/B/C/D;
+  - mỗi ô nội dung được tách thành câu hỏi và 4 phương án A/B/C/D, nhãn gõ tay (`A.`) hoặc đánh số
+    tự động của Word đều được; ký hiệu chèn bằng Insert → Symbol (mũi tên Wingdings…) đổi thành ký tự thường;
   - hình ảnh được giữ đúng vị trí trong nội dung hoặc phương án, lưu ra file storage (không nhét
     Base64 vào database);
   - có bước **xem trước**: lỗi chặn (trùng mã, KQHT không tồn tại hoặc đã ngừng, nội dung quá dài)

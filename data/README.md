@@ -36,13 +36,14 @@ Mỗi tệp câu hỏi có đủ 10 câu cho mỗi mức độ: Dễ, Trung bìn
 **Câu hỏi (Word):** một bảng 6 cột `STT | Mã câu hỏi | Nội dung câu hỏi | Đáp án đúng | Câu dẫn | Ghi chú`.
 
 - **Mã câu hỏi** có dạng `[Ký hiệu KQHT][Mức độ]-[Số thứ tự]`, ví dụ `C2-7`. Mức độ: `1` Dễ, `2` Trung bình, `3` Khó.
-- **Ô nội dung:** đoạn đầu là câu hỏi, sau đó mỗi phương án `A.`, `B.`, `C.`, `D.` nằm trên một đoạn riêng.
+- **Ô nội dung:** đoạn đầu là câu hỏi, sau đó mỗi phương án `A.`, `B.`, `C.`, `D.` nằm trên một đoạn riêng. Nhãn có thể gõ tay hoặc dùng đánh số tự động dạng chữ cái của Word.
 - **Đáp án đúng** là một trong `A`, `B`, `C`, `D`.
 - **Cột Câu dẫn** để trống.
 
 **Thí sinh (Excel):**
 
-- **Cột bắt buộc:** Mã số thí sinh, Họ và tên, Ngày sinh (`dd/MM/yyyy`).
+- **Cột bắt buộc:** Mã số thí sinh (hoặc Số báo danh), Họ và tên, Ngày sinh (`dd/MM/yyyy` hoặc ô ngày của Excel).
+- Các cột khác (Thư điện tử, Địa chỉ, Phòng thi, Ca…) được bỏ qua.
 - **Cột tuỳ chọn:** Giới tính, Lớp, Nơi sinh, CCCD.
 - **Định dạng ô:** để dạng văn bản để Excel không làm mất số 0 ở đầu.
 - **Tài khoản sau khi nhập:** tên đăng nhập là mã số thí sinh, mật khẩu mặc định là ngày sinh dạng `ddMMyyyy`. Ví dụ thí sinh `110123901` sinh ngày 01/01/2005 có mật khẩu `01012005`.

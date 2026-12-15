@@ -373,9 +373,16 @@ public sealed partial class BoDocDocxCauHoiOpenXml(GioiHanTepDocx gioiHan) : IBo
         var builder = new StringBuilder();
         var media = new Dictionary<int, MediaSource>();
         var imageNumber = 0;
+        var demDanhSo = new Dictionary<(int NumId, int Level), int>();
 
         foreach (var paragraph in cell.Descendants<W.Paragraph>())
         {
+            // Phương án dùng đánh số tự động của Word (A. B. C. D.) không có nhãn trong chữ: thêm lại nhãn.
+            if (LayNhanDanhSoChuCai(mainPart, paragraph, demDanhSo) is { } nhan)
+            {
+                builder.Append(nhan).Append(". ");
+            }
+
             foreach (var child in paragraph.ChildElements)
             {
                 AppendElement(mainPart, child, builder, media, issues, ref imageNumber);
@@ -427,6 +434,20 @@ public sealed partial class BoDocDocxCauHoiOpenXml(GioiHanTepDocx gioiHan) : IBo
             case W.TabChar:
                 builder.Append('\t');
                 return;
+            case W.SymbolChar symbol:
+                if (DoiKyHieu(symbol) is { } kyTu)
+                {
+                    builder.Append(kyTu);
+                }
+                else
+                {
+                    issues.Add(new VanDeNhapCauHoi(
+                        "UNSUPPORTED_SYMBOL",
+                        $"Ký hiệu đặc biệt (phông {symbol.Font?.Value}, mã {symbol.Char?.Value}) không chuyển được thành chữ và bị bỏ qua; hãy kiểm tra lại nội dung.",
+                        MucDoVanDeNhapCauHoi.Warning));
+                }
+
+                return;
             case W.Break:
             case W.CarriageReturn:
                 builder.AppendLine();
@@ -456,6 +477,120 @@ public sealed partial class BoDocDocxCauHoiOpenXml(GioiHanTepDocx gioiHan) : IBo
             .Select(image => image.RelationshipId?.Value)
             .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
     }
+
+    /// <summary>
+    /// Trả về nhãn chữ cái (A, B, ...) mà Word hiển thị cho đoạn có đánh số tự động dạng chữ cái;
+    /// null nếu đoạn không đánh số hoặc đánh số không phải chữ cái. Đếm riêng trong từng ô.
+    /// </summary>
+    private static string? LayNhanDanhSoChuCai(
+        MainDocumentPart mainPart,
+        W.Paragraph paragraph,
+        IDictionary<(int NumId, int Level), int> demDanhSo)
+    {
+        var numPr = paragraph.ParagraphProperties?.NumberingProperties;
+        if (numPr is null && paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value is { } styleId)
+        {
+            numPr = mainPart.StyleDefinitionsPart?.Styles?
+                .Elements<W.Style>()
+                .FirstOrDefault(style => style.StyleId?.Value == styleId)?
+                .StyleParagraphProperties?
+                .NumberingProperties;
+        }
+
+        var numId = numPr?.NumberingId?.Val?.Value;
+        if (numId is null or 0)
+        {
+            return null;
+        }
+
+        var capDo = numPr!.NumberingLevelReference?.Val?.Value ?? 0;
+        var numbering = mainPart.NumberingDefinitionsPart?.Numbering;
+        var instance = numbering?
+            .Elements<W.NumberingInstance>()
+            .FirstOrDefault(item => item.NumberID?.Value == numId);
+        if (instance is null)
+        {
+            return null;
+        }
+
+        var levelOverride = instance
+            .Elements<W.LevelOverride>()
+            .FirstOrDefault(item => item.LevelIndex?.Value == capDo);
+        var abstractId = instance.AbstractNumId?.Val?.Value;
+        var level = levelOverride?.Level
+            ?? numbering!
+                .Elements<W.AbstractNum>()
+                .FirstOrDefault(item => item.AbstractNumberId?.Value == abstractId)?
+                .Elements<W.Level>()
+                .FirstOrDefault(item => item.LevelIndex?.Value == capDo);
+
+        var dinhDang = level?.NumberingFormat?.Val?.Value;
+        if (dinhDang != W.NumberFormatValues.UpperLetter && dinhDang != W.NumberFormatValues.LowerLetter)
+        {
+            return null;
+        }
+
+        var batDau = levelOverride?.StartOverrideNumberingValue?.Val?.Value
+            ?? level!.StartNumberingValue?.Val?.Value
+            ?? 1;
+        var khoa = (numId.Value, capDo);
+        var thuTu = demDanhSo.TryGetValue(khoa, out var daDem) ? daDem : 0;
+        demDanhSo[khoa] = thuTu + 1;
+
+        var viTri = batDau - 1 + thuTu;
+        return viTri is >= 0 and < 26 ? ((char)('A' + viTri)).ToString() : null;
+    }
+
+    /// <summary>Ký hiệu chèn bằng Insert → Symbol (phông Wingdings, Symbol) đổi sang ký tự Unicode tương ứng.</summary>
+    private static string? DoiKyHieu(W.SymbolChar symbol)
+    {
+        if (!int.TryParse(
+                symbol.Char?.Value,
+                NumberStyles.HexNumber,
+                CultureInfo.InvariantCulture,
+                out var ma))
+        {
+            return null;
+        }
+
+        // Word lưu mã ký hiệu trong vùng riêng F0xx; mã gốc của phông là byte thấp.
+        if (ma >= 0xF000)
+        {
+            ma -= 0xF000;
+        }
+
+        var bang = (symbol.Font?.Value ?? string.Empty).Trim().ToUpperInvariant() switch
+        {
+            "WINGDINGS" => KyHieuWingdings,
+            "SYMBOL" => KyHieuSymbol,
+            _ => null
+        };
+
+        return bang is not null && bang.TryGetValue(ma, out var kyTu) ? kyTu : null;
+    }
+
+    private static readonly Dictionary<int, string> KyHieuWingdings = new()
+    {
+        [0x9F] = "•", [0xA7] = "▪", [0xA8] = "◻", [0xD8] = "➢",
+        [0xDF] = "←", [0xE0] = "→", [0xE1] = "↑", [0xE2] = "↓",
+        [0xE7] = "←", [0xE8] = "→", [0xE9] = "↑", [0xEA] = "↓",
+        [0xEF] = "⇦", [0xF0] = "⇨", [0xF1] = "⇧", [0xF2] = "⇩",
+        [0xFB] = "✗", [0xFC] = "✓", [0xFD] = "☒", [0xFE] = "☑", [0x6F] = "□", [0x6E] = "■", [0x6C] = "●"
+    };
+
+    private static readonly Dictionary<int, string> KyHieuSymbol = new()
+    {
+        [0xAC] = "←", [0xAD] = "↑", [0xAE] = "→", [0xAF] = "↓", [0xAB] = "↔",
+        [0xDC] = "⇐", [0xDD] = "⇑", [0xDE] = "⇒", [0xDF] = "⇓", [0xDB] = "⇔",
+        [0xA3] = "≤", [0xB3] = "≥", [0xB9] = "≠", [0xBB] = "≈", [0xB1] = "±",
+        [0xB4] = "×", [0xB8] = "÷", [0xD6] = "√", [0xA5] = "∞", [0xB7] = "•",
+        [0xB0] = "°", [0xCE] = "∈", [0xCF] = "∉", [0xC7] = "∩", [0xC8] = "∪",
+        [0xCC] = "⊂", [0xCD] = "⊆", [0xC6] = "∅", [0x22] = "∀", [0x24] = "∃",
+        [0xD8] = "¬", [0xD9] = "∧", [0xDA] = "∨", [0xE5] = "∑", [0xF2] = "∫",
+        [0x61] = "α", [0x62] = "β", [0x67] = "γ", [0x64] = "δ", [0x65] = "ε",
+        [0x6C] = "λ", [0x6D] = "μ", [0x70] = "π", [0x73] = "σ", [0x71] = "θ",
+        [0x77] = "ω", [0x44] = "Δ", [0x53] = "Σ", [0x57] = "Ω", [0x46] = "Φ"
+    };
 
     private static ParsedSections SplitQuestionAndAnswers(
         string content,

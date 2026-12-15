@@ -28,7 +28,7 @@ public static class TepExcelThiSinh
 
     private static readonly (Cot Cot, string TieuDe, string[] TenKhac)[] CacCot =
     [
-        (Cot.Msts, "Mã số thí sinh", ["msts", "ma so thi sinh", "ma so", "ma thi sinh"]),
+        (Cot.Msts, "Mã số thí sinh", ["msts", "ma so thi sinh", "ma so", "ma thi sinh", "so bao danh", "sbd"]),
         (Cot.HoTen, "Họ và tên", ["ho va ten", "ho ten"]),
         (Cot.NgaySinh, "Ngày sinh", ["ngay sinh"]),
         (Cot.GioiTinh, "Giới tính", ["gioi tinh"]),
