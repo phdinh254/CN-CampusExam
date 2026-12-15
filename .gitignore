@@ -77,3 +77,6 @@ Desktop.ini
 
 # File storage cục bộ (ảnh câu hỏi, tệp nhập tạm)
 App_Data/
+
+# File mẫu của giảng viên, không đưa lên repo
+data/du-lieu-mau/
