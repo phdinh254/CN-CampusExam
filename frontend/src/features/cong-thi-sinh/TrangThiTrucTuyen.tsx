@@ -9,7 +9,7 @@ import { toiApi } from "./api";
 import { diemThi, ngayThiNgan, QUY_DINH_THI } from "./hienThiThiSinh";
 
 /*
- * Luồng Thi trực tuyến: Kỳ thi được phân công → Chi tiết kỳ thi (xác nhận ngay trên trang) → Phòng thi.
+ * Luồng Thi trực tuyến: Tham gia thi → Chi tiết kỳ thi (xác nhận ngay trên trang) → Phòng thi.
  * Kết quả thi và Lịch sử thi xem riêng; điểm chỉ có khi kỳ thi cho hiện điểm. Kỳ thi cho xem lại có
  * thêm trang Xem lại bài sau khi kết thúc.
  */
@@ -113,7 +113,7 @@ export function TrangVaoThi() {
 
   return (
     <div className="student-dashboard">
-      <DauTrang tieuDe="Kỳ thi được phân công" />
+      <DauTrang tieuDe="Tham gia thi" />
       <section className="panel">
         <div className="panel-heading"><div><h3>Lịch thi</h3></div></div>
         {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
@@ -240,7 +240,7 @@ export function TrangChiTietKyThi() {
     <div className="student-dashboard">
       <section className="cand-detail-head">
         <Link className="cand-back" to={daXong ? "/thi-sinh/thi/lich-su" : "/thi-sinh/thi/tham-gia"}>
-          <BieuTuong name="arrow-left" size={15} /> {daXong ? "Lịch sử thi" : "Kỳ thi được phân công"}
+          <BieuTuong name="arrow-left" size={15} /> {daXong ? "Lịch sử thi" : "Tham gia thi"}
         </Link>
         <div className="cand-banner">
           <div>
@@ -390,7 +390,7 @@ export function TrangLichSuThi() {
 function KhongTimThay() {
   return (
     <div className="student-dashboard">
-      <DauTrang quayLai={{ to: "/thi-sinh/thi/tham-gia", nhan: "Kỳ thi được phân công" }} tieuDe="Không tìm thấy kỳ thi" />
+      <DauTrang quayLai={{ to: "/thi-sinh/thi/tham-gia", nhan: "Tham gia thi" }} tieuDe="Không tìm thấy kỳ thi" />
       <section className="panel cand-empty-panel">Kỳ thi không tồn tại hoặc bạn không được phân công vào kỳ thi này.</section>
     </div>
   );

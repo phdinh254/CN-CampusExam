@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.RegularExpressions;
 using CampusExam.Application.Common;
 using CampusExam.Application.Common.Models;
@@ -223,6 +223,7 @@ public sealed partial class EfDichVuNhapCauHoi(
                     DaD = dong.AnswerD,
                     DapAnDung = dong.CorrectAnswer!,
                     CoDinhDa = 0,
+                    GhiChu = dong.Note,
                     TrangThai = CauHoi.TrangThaiDangSuDung,
                     NgayTao = now
                 };

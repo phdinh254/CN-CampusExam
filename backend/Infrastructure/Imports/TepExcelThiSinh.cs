@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text;
 using CampusExam.Application.NhapThiSinh;
 using DocumentFormat.OpenXml;
@@ -17,20 +17,37 @@ public sealed record DongExcelThiSinh(
     string? GioiTinh,
     string? Lop,
     string? NoiSinh,
-    string? Cccd);
+    string? Cccd,
+    string? Email,
+    string? DiaChi,
+    string? Truong,
+    string? Khoa,
+    string? BoMon,
+    string? Nganh,
+    string? PhongThi,
+    string? Ca);
 
 /// <summary>Đọc tệp Excel danh sách thí sinh và tạo tệp mẫu.</summary>
 public static class TepExcelThiSinh
 {
     public const int SoDongToiDa = 5000;
 
-    private enum Cot { Msts, HoTen, NgaySinh, GioiTinh, Lop, NoiSinh, Cccd }
+    private enum Cot { Msts, HoTen, NgaySinh, Email, DiaChi, Truong, Khoa, BoMon, Nganh, PhongThi, Ca, GioiTinh, Lop, NoiSinh, Cccd }
 
+    // Thứ tự cột của tệp mẫu: 11 cột đầu theo tệp danh sách của nhà trường, 4 cột sau là thông tin bổ sung.
     private static readonly (Cot Cot, string TieuDe, string[] TenKhac)[] CacCot =
     [
         (Cot.Msts, "Mã số thí sinh", ["msts", "ma so thi sinh", "ma so", "ma thi sinh", "so bao danh", "sbd"]),
         (Cot.HoTen, "Họ và tên", ["ho va ten", "ho ten"]),
         (Cot.NgaySinh, "Ngày sinh", ["ngay sinh"]),
+        (Cot.Email, "Thư điện tử", ["thu dien tu", "email", "e-mail", "dia chi email", "dia chi thu dien tu"]),
+        (Cot.DiaChi, "Địa chỉ", ["dia chi"]),
+        (Cot.Truong, "Trường", ["truong"]),
+        (Cot.Khoa, "Khoa", ["khoa"]),
+        (Cot.BoMon, "Bộ môn", ["bo mon"]),
+        (Cot.Nganh, "Ngành", ["nganh"]),
+        (Cot.PhongThi, "Phòng thi", ["phong thi", "phong"]),
+        (Cot.Ca, "Ca", ["ca", "ca thi"]),
         (Cot.GioiTinh, "Giới tính", ["gioi tinh"]),
         (Cot.Lop, "Lớp", ["lop"]),
         (Cot.NoiSinh, "Nơi sinh", ["noi sinh"]),
@@ -114,7 +131,15 @@ public static class TepExcelThiSinh
                     Chu(Cot.GioiTinh),
                     Chu(Cot.Lop),
                     Chu(Cot.NoiSinh),
-                    DocCccd(Lay(Cot.Cccd))));
+                    DocCccd(Lay(Cot.Cccd)),
+                    Chu(Cot.Email),
+                    Chu(Cot.DiaChi),
+                    Chu(Cot.Truong),
+                    Chu(Cot.Khoa),
+                    Chu(Cot.BoMon),
+                    Chu(Cot.Nganh),
+                    Chu(Cot.PhongThi),
+                    Chu(Cot.Ca)));
             }
 
             return ketQua;
@@ -143,13 +168,18 @@ public static class TepExcelThiSinh
             var worksheet = workbook.AddNewPart<WorksheetPart>();
             var data = new SheetData(
                 new Row(CacCot.Select((c, i) => O(TenCot(i + 1) + "1", c.TieuDe, 1))) { RowIndex = 1 },
-                new Row(new[] { "2311001", "Nguyễn Văn An", "14/03/2005", "Nam", "K29CNPM1", "Đà Nẵng", "048205001234" }.Select((v, i) => O(TenCot(i + 1) + "2", v, 2))) { RowIndex = 2 });
-            double[] doRong = [18, 26, 14, 11, 14, 20, 16];
+                new Row(new[]
+                {
+                    "2311001", "Nguyễn Văn An", "14/03/2005", "an.nv2311001@example.edu.vn", "Phường 5, TP. Trà Vinh",
+                    "Trường Đại học Trà Vinh", "Kỹ thuật và Công nghệ", "Công nghệ thông tin", "Công nghệ thông tin",
+                    "P201", "CA1", "Nam", "K29CNPM1", "Đà Nẵng", "048205001234"
+                }.Select((v, i) => O(TenCot(i + 1) + "2", v, 2))) { RowIndex = 2 });
+            double[] doRong = [18, 26, 14, 30, 30, 28, 24, 24, 24, 14, 8, 11, 14, 20, 16];
             worksheet.Worksheet = new Worksheet(
                 new Columns(doRong.Select((w, i) => new Column
                 {
                     Min = (uint)(i + 1), Max = (uint)(i + 1), Width = w, CustomWidth = true,
-                    Style = i is 0 or 2 or 6 ? 2u : null
+                    Style = i is 0 or 2 or 14 ? 2u : null
                 })),
                 data);
 

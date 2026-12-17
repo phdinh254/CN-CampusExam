@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { BieuTuong } from "../../components/BieuTuong";
-import type { KetQuaPhanCong, ThiSinhTomTat, TrangDuLieu } from "../../types/api";
+import type { BoLocThiSinh, KetQuaPhanCong, ThiSinhTomTat, TrangDuLieu } from "../../types/api";
 import { laHuy, thongBaoLoi } from "../ma-tran-de/hienThiMaTran";
 import { thiSinhApi } from "../thi-sinh/api";
 import { kyThiApi } from "./api";
@@ -16,10 +16,12 @@ type Props = {
 
 const KICH_THUOC_TRANG = 100;
 
-/** Chọn thí sinh theo lớp hoặc tìm kiếm, tick từng người hoặc cả trang, rồi phân công. */
+/** Chọn thí sinh theo ca, phòng thi, lớp hoặc tìm kiếm, tick từng người hoặc cả trang, rồi phân công. */
 export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
-  const [dsLop, setDsLop] = useState<string[]>([]);
+  const [boLoc, setBoLoc] = useState<BoLocThiSinh>({ lop: [], phongThi: [], ca: [] });
   const [lop, setLop] = useState("");
+  const [phongThi, setPhongThi] = useState("");
+  const [ca, setCa] = useState("");
   const [tuKhoaNhap, setTuKhoaNhap] = useState("");
   const [tuKhoa, setTuKhoa] = useState("");
   const [trang, setTrang] = useState(1);
@@ -32,7 +34,7 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
 
   useEffect(() => {
     const controller = new AbortController();
-    thiSinhApi.lop(controller.signal).then(setDsLop).catch(() => { /* Bộ lọc lớp là phụ. */ });
+    thiSinhApi.boLoc(controller.signal).then(setBoLoc).catch(() => { /* Bộ lọc là phụ. */ });
     return () => controller.abort();
   }, []);
 
@@ -45,12 +47,12 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
     const controller = new AbortController();
     setLoading(true);
     setLoadError(null);
-    thiSinhApi.danhSach({ lop: lop || undefined, tuKhoa: tuKhoa || undefined, trangThai: "hoat_dong", trang, kichThuocTrang: KICH_THUOC_TRANG, sapXep: "msts" }, controller.signal)
+    thiSinhApi.danhSach({ lop: lop || undefined, phongThi: phongThi || undefined, ca: ca || undefined, tuKhoa: tuKhoa || undefined, trangThai: "hoat_dong", trang, kichThuocTrang: KICH_THUOC_TRANG, sapXep: "msts" }, controller.signal)
       .then(setData)
       .catch((error: unknown) => { if (!laHuy(error)) setLoadError(thongBaoLoi(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [lop, tuKhoa, trang]);
+  }, [lop, phongThi, ca, tuKhoa, trang]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape" && !dangLuu) onDong(); };
@@ -97,17 +99,31 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
       <section aria-labelledby="pick-students-title" aria-modal="true" className="form-dialog pick-students-dialog" role="dialog">
         <header>
-          <div><span aria-hidden="true" className="dialog-accent" /><div><h3 id="pick-students-title">Thêm thí sinh vào kỳ thi</h3></div></div>
+          <div><div><h3 id="pick-students-title">Thêm thí sinh vào kỳ thi</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
         </header>
         <div className="dialog-body">
           {loiLuu && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loiLuu}</span></div>}
           <div className="table-toolbar pick-toolbar">
             <div className="search-box"><BieuTuong name="search" size={18} /><input aria-label="Tìm thí sinh" autoFocus onChange={(event) => setTuKhoaNhap(event.target.value)} placeholder="Tìm mã số hoặc họ tên" value={tuKhoaNhap} /></div>
-            <select aria-label="Lọc lớp" onChange={(event) => { setLop(event.target.value); setTrang(1); }} value={lop}>
-              <option value="">Tất cả lớp</option>
-              {dsLop.map((x) => <option key={x} value={x}>{x}</option>)}
-            </select>
+            {boLoc.ca.length > 0 && (
+              <select aria-label="Lọc ca" onChange={(event) => { setCa(event.target.value); setTrang(1); }} value={ca}>
+                <option value="">Tất cả ca</option>
+                {boLoc.ca.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            )}
+            {boLoc.phongThi.length > 0 && (
+              <select aria-label="Lọc phòng thi" onChange={(event) => { setPhongThi(event.target.value); setTrang(1); }} value={phongThi}>
+                <option value="">Tất cả phòng</option>
+                {boLoc.phongThi.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            )}
+            {boLoc.lop.length > 0 && (
+              <select aria-label="Lọc lớp" onChange={(event) => { setLop(event.target.value); setTrang(1); }} value={lop}>
+                <option value="">Tất cả lớp</option>
+                {boLoc.lop.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            )}
           </div>
 
           {loadError ? (
@@ -118,7 +134,7 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
                 <thead>
                   <tr>
                     <th><input aria-label="Chọn cả trang" checked={daChonCaTrang} disabled={chonDuoc.length === 0} onChange={chonCaTrang} type="checkbox" /></th>
-                    <th>MÃ SỐ</th><th>HỌ TÊN</th><th>LỚP</th>
+                    <th>MÃ SỐ</th><th>HỌ TÊN</th><th>LỚP</th><th>PHÒNG THI</th><th>CA</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -130,12 +146,14 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
                         <td><strong>{ts.msts}</strong></td>
                         <td>{ts.hoTen}{daPhanCong && <small className="pick-note">Đã trong kỳ thi</small>}</td>
                         <td>{ts.lop ?? <span className="muted-cell">—</span>}</td>
+                        <td>{ts.phongThi ?? <span className="muted-cell">—</span>}</td>
+                        <td>{ts.ca ?? <span className="muted-cell">—</span>}</td>
                       </tr>
                     );
                   })}
                 </tbody>
               </table>
-              {!loading && items.length === 0 && <div className="empty-state"><BieuTuong name="users" size={28} /><strong>Không có thí sinh phù hợp</strong><span>Đổi lớp hoặc từ khóa tìm kiếm.</span></div>}
+              {!loading && items.length === 0 && <div className="empty-state"><BieuTuong name="users" size={28} /><strong>Không có thí sinh phù hợp</strong><span>Đổi bộ lọc hoặc từ khóa tìm kiếm.</span></div>}
             </div>
           )}
           <div className="table-footer">

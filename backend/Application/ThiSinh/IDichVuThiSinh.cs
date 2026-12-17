@@ -1,4 +1,4 @@
-using CampusExam.Application.Common;
+﻿using CampusExam.Application.Common;
 using CampusExam.Application.Common.Models;
 
 namespace CampusExam.Application.ThiSinh;
@@ -9,6 +9,9 @@ public interface ITruyXuatThiSinh
 
     /// <summary>Các lớp đang có thí sinh, cho bộ lọc.</summary>
     Task<IReadOnlyList<string>> GetLopAsync(CancellationToken cancellationToken);
+
+    /// <summary>Lớp, phòng thi và ca đang có trong hồ sơ thí sinh, cho bộ lọc khi phân công.</summary>
+    Task<BoLocThiSinhDto> GetBoLocAsync(CancellationToken cancellationToken);
 
     Task<ThiSinhChiTietDto?> GetByMstsAsync(string msts, CancellationToken cancellationToken);
 }

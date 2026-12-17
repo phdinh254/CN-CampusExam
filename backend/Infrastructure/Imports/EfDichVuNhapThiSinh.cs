@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using CampusExam.Application.Common;
@@ -194,6 +194,14 @@ public sealed partial class EfDichVuNhapThiSinh(
                     Lop = d.Lop,
                     NoiSinh = d.NoiSinh,
                     Cccd = d.Cccd,
+                    Email = d.Email,
+                    DiaChi = d.DiaChi,
+                    Truong = d.Truong,
+                    Khoa = d.Khoa,
+                    BoMon = d.BoMon,
+                    Nganh = d.Nganh,
+                    PhongThi = d.PhongThi,
+                    Ca = d.Ca,
                     NgayTao = now
                 });
             }
@@ -267,7 +275,15 @@ public sealed partial class EfDichVuNhapThiSinh(
                 GioiTinh = gioiTinh,
                 Lop = d.Lop,
                 NoiSinh = d.NoiSinh,
-                Cccd = d.Cccd
+                Cccd = d.Cccd,
+                Email = d.Email,
+                DiaChi = d.DiaChi,
+                Truong = d.Truong,
+                Khoa = d.Khoa,
+                BoMon = d.BoMon,
+                Nganh = d.Nganh,
+                PhongThi = d.PhongThi,
+                Ca = d.Ca
             };
             var ketQuaKiemTra = new List<ValidationResult>();
             Validator.TryValidateObject(lenh, new ValidationContext(lenh), ketQuaKiemTra, validateAllProperties: true);
@@ -292,7 +308,8 @@ public sealed partial class EfDichVuNhapThiSinh(
                 if (cccdDaCo.Contains(so)) loi.Add($"CCCD {so} đã thuộc thí sinh khác.");
             }
 
-            return new XemTruocDongNhapThiSinh(d.SoDong, d.Msts, d.HoTen, d.NgaySinhSo, gioiTinh, d.Lop, d.NoiSinh, d.Cccd, loi);
+            return new XemTruocDongNhapThiSinh(d.SoDong, d.Msts, d.HoTen, d.NgaySinhSo, gioiTinh, d.Lop, d.NoiSinh, d.Cccd,
+                d.Email, d.DiaChi, d.Truong, d.Khoa, d.BoMon, d.Nganh, d.PhongThi, d.Ca, loi);
         }).ToList();
 
         return XemTruocNhapThiSinh.TuDong(ketQua);

@@ -96,7 +96,7 @@
   top: calc(100% - 6px);
   left: 4px;
   z-index: 40;
-  display: none;
+  display: grid;
   gap: 2px;
   min-width: 232px;
   padding: 8px;
@@ -104,9 +104,15 @@
   border-radius: 10px;
   background: #FFFFFF;
   box-shadow: 0 12px 32px rgba(22,37,112,.14);
+  /* Ẩn bằng opacity + visibility (không dùng display: none) để cả lúc hiện lẫn lúc ẩn đều mờ dần 180ms. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease, transform 180ms var(--ease-out), visibility 0s linear 180ms;
 }
 .ce-nav-group-title { display: none; margin-bottom: 4px; padding: 6px 12px 8px; border-bottom: 1px solid var(--nav-dd-border); color: var(--nav-dd-title); font-size: var(--fs-base); font-weight: 600; line-height: 1.5; letter-spacing: .2px; white-space: nowrap; }
-.ce-nav-group.is-open > .ce-nav-dropdown { display: grid; animation: tt-drop 180ms var(--ease-out) both; }
+.ce-nav-group.is-open > .ce-nav-dropdown { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
 /* Nhóm cuối canh phải để menu con không tràn khỏi màn hình. */
 .ce-nav-group:last-child > .ce-nav-dropdown { right: 4px; left: auto; }
 .ce-nav-dropdown a {
@@ -220,6 +226,6 @@
 .ce-nav--gon .ce-nav-link.active { background: var(--nav-dd-hover); }
 .ce-nav--gon .ce-nav-group > .ce-nav-link { display: none; }
 .ce-nav--gon .ce-nav-group-title { display: block; margin: 0; padding: 14px 12px 6px; border: 0; }
-.ce-nav--gon .ce-nav-dropdown { position: static; display: grid; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; animation: none; }
+.ce-nav--gon .ce-nav-dropdown { position: static; display: grid; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: none; }
 .ce-nav--gon .ce-nav-dropdown a { min-height: 44px; }
 .ce-nav--gon .ce-nav-backdrop { position: fixed; inset: var(--nav-h) 0 0; z-index: 1; display: block; background: rgba(15,23,42,.28); animation: tt-fade 200ms ease both; }

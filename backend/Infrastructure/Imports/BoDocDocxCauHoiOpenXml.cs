@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO.Compression;
 using System.IO.Packaging;
 using System.Text;
@@ -284,12 +284,9 @@ public sealed partial class BoDocDocxCauHoiOpenXml(GioiHanTepDocx gioiHan) : IBo
         }
 
         var note = NullIfWhiteSpace(GetPlainText(cells[5]));
-        if (note is not null)
+        if (note is { Length: > 500 })
         {
-            issues.Add(new VanDeNhapCauHoi(
-                "NOTE_NOT_PERSISTED",
-                "Ghi chú chỉ hiển thị ở preview và chưa được lưu lâu dài.",
-                MucDoVanDeNhapCauHoi.Warning));
+            AddError(issues, "NOTE_TOO_LONG", "Ghi chú không được vượt quá 500 ký tự.");
         }
 
         var referencedImageIds = media

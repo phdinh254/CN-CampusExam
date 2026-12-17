@@ -1,4 +1,4 @@
-namespace CampusExam.Domain.Entities;
+﻿namespace CampusExam.Domain.Entities;
 
 public class CauHoi
 {
@@ -38,6 +38,9 @@ public class CauHoi
     public string MaCauHoi { get; set; } = string.Empty;
 
     public string KyHieu { get; set; } = string.Empty;
+
+    /// <summary>Cột Ghi chú của mẫu IU03 (ví dụ mã chuẩn đầu ra); chỉ quản trị viên xem.</summary>
+    public string? GhiChu { get; set; }
 
     public byte[] PhienBan { get; set; } = [];
 

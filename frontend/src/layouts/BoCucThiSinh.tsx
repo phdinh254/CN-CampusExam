@@ -16,7 +16,7 @@ const menuThiSinh: PhanTuDieuHuong[] = [
     nhan: "Thi trực tuyến",
     tienTo: "/thi-sinh/thi",
     muc: [
-      { nhan: "Kỳ thi được phân công", to: "/thi-sinh/thi/tham-gia" },
+      { nhan: "Tham gia thi", to: "/thi-sinh/thi/tham-gia" },
       { nhan: "Kết quả thi", to: "/thi-sinh/thi/ket-qua" },
       { nhan: "Lịch sử thi", to: "/thi-sinh/thi/lich-su" },
     ],

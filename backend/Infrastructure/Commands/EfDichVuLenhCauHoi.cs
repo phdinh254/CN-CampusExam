@@ -1,4 +1,4 @@
-using System.Data;
+﻿using System.Data;
 using CampusExam.Application.CauHoi;
 using CampusExam.Application.Common;
 using CampusExam.Application.Common.Models;
@@ -307,6 +307,7 @@ public sealed class EfDichVuLenhCauHoi(
         cauHoi.DaD = chu[4];
         cauHoi.DapAnDung = command.DapAnDung.ToUpperInvariant();
         cauHoi.CoDinhDa = command.CoDinhDapAn ? (short)1 : (short)0;
+        cauHoi.GhiChu = string.IsNullOrWhiteSpace(command.GhiChu) ? null : command.GhiChu.Trim();
     }
 
     private static LoiNghiepVu KhongTimThay(int maCH) => new(

@@ -1,4 +1,4 @@
-using CampusExam.Application.Common.Models;
+﻿using CampusExam.Application.Common.Models;
 
 namespace CampusExam.Application.CauHoi;
 
@@ -38,6 +38,7 @@ public sealed record CauHoiChiTietDto(
     string PhuongAnD,
     string DapAnDung,
     bool CoDinhDapAn,
+    string? GhiChu,
     TrangThaiSuDung TrangThai,
     IReadOnlyList<HinhAnhCauHoiDto> HinhAnh,
     int SoDeDaDung,

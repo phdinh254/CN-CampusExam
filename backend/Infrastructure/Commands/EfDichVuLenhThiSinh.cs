@@ -232,6 +232,14 @@ public sealed class EfDichVuLenhThiSinh(
         thiSinh.Lop = ChuanHoa(command.Lop);
         thiSinh.NoiSinh = ChuanHoa(command.NoiSinh);
         thiSinh.Cccd = cccd;
+        thiSinh.Email = ChuanHoa(command.Email);
+        thiSinh.DiaChi = ChuanHoa(command.DiaChi);
+        thiSinh.Truong = ChuanHoa(command.Truong);
+        thiSinh.Khoa = ChuanHoa(command.Khoa);
+        thiSinh.BoMon = ChuanHoa(command.BoMon);
+        thiSinh.Nganh = ChuanHoa(command.Nganh);
+        thiSinh.PhongThi = ChuanHoa(command.PhongThi);
+        thiSinh.Ca = ChuanHoa(command.Ca);
     }
 
     private static string? ChuanHoa(string? giaTri) => string.IsNullOrWhiteSpace(giaTri) ? null : giaTri.Trim();

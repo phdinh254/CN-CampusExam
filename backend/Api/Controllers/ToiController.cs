@@ -1,4 +1,4 @@
-using CampusExam.Api.Authorization;
+﻿using CampusExam.Api.Authorization;
 using CampusExam.Api.Common;
 using CampusExam.Application.BaiLam;
 using CampusExam.Application.Common;
@@ -41,6 +41,14 @@ public class ToiController(
             thiSinh.Lop,
             thiSinh.NoiSinh,
             thiSinh.Cccd,
+            thiSinh.Email,
+            thiSinh.DiaChi,
+            thiSinh.Truong,
+            thiSinh.Khoa,
+            thiSinh.BoMon,
+            thiSinh.Nganh,
+            thiSinh.PhongThi,
+            thiSinh.Ca,
             thiSinh.NgayTao));
     }
 

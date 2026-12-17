@@ -15,7 +15,7 @@ const buocDuThi: { title: string; text: string; links?: { to: string; label: str
     text: "Kiểm tra thông tin cá nhân và môn thi đã được kích hoạt: giờ thi và số máy của bạn.",
     links: [
       { to: "/thi-sinh/tai-khoan", label: "Thông tin cá nhân" },
-      { to: "/thi-sinh/thi/tham-gia", label: "Kỳ thi được phân công" },
+      { to: "/thi-sinh/thi/tham-gia", label: "Tham gia thi" },
     ],
   },
   { title: "Làm bài", text: "Làm bài trong thời gian quy định. Liên hệ giám thị ngay nếu có sự cố về máy hoặc mạng." },

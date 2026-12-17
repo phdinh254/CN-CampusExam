@@ -1,4 +1,4 @@
-using CampusExam.Application.Common;
+﻿using CampusExam.Application.Common;
 using CampusExam.Application.Common.Models;
 using CampusExam.Application.NhapCauHoi;
 using CampusExam.Application.ThiSinh;
@@ -15,6 +15,14 @@ public sealed record XemTruocDongNhapThiSinh(
     string? Lop,
     string? NoiSinh,
     string? Cccd,
+    string? Email,
+    string? DiaChi,
+    string? Truong,
+    string? Khoa,
+    string? BoMon,
+    string? Nganh,
+    string? PhongThi,
+    string? Ca,
     IReadOnlyList<string> Loi)
 {
     public bool HopLe => Loi.Count == 0;

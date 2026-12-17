@@ -1,4 +1,4 @@
-using CampusExam.Application.Common.Models;
+﻿using CampusExam.Application.Common.Models;
 using CampusExam.Application.ThiSinh;
 using CampusExam.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +24,18 @@ public sealed class EfTruyXuatThiSinh(CampusExamDbContext dbContext) : ITruyXuat
         if (!string.IsNullOrEmpty(lop))
         {
             nguon = nguon.Where(x => x.ThiSinh.Lop == lop);
+        }
+
+        var phongThi = truyVan.PhongThi?.Trim();
+        if (!string.IsNullOrEmpty(phongThi))
+        {
+            nguon = nguon.Where(x => x.ThiSinh.PhongThi == phongThi);
+        }
+
+        var ca = truyVan.Ca?.Trim();
+        if (!string.IsNullOrEmpty(ca))
+        {
+            nguon = nguon.Where(x => x.ThiSinh.Ca == ca);
         }
 
         if (truyVan.TrangThaiEnum is { } trangThai)
@@ -60,6 +72,8 @@ public sealed class EfTruyXuatThiSinh(CampusExamDbContext dbContext) : ITruyXuat
                 x.ThiSinh.NgaySinh,
                 x.ThiSinh.GioiTinh,
                 x.ThiSinh.Lop,
+                x.ThiSinh.PhongThi,
+                x.ThiSinh.Ca,
                 x.TaiKhoan.TrangThai,
                 x.TaiKhoan.PhaiDoiMatKhau,
                 SoLuotThi = (
@@ -78,6 +92,8 @@ public sealed class EfTruyXuatThiSinh(CampusExamDbContext dbContext) : ITruyXuat
                 x.NgaySinh,
                 (GioiTinh?)x.GioiTinh,
                 x.Lop,
+                x.PhongThi,
+                x.Ca,
                 (TrangThaiTaiKhoan)x.TrangThai,
                 !x.PhaiDoiMatKhau,
                 x.SoLuotThi,
@@ -95,6 +111,19 @@ public sealed class EfTruyXuatThiSinh(CampusExamDbContext dbContext) : ITruyXuat
             .Distinct()
             .OrderBy(x => x)
             .ToListAsync(cancellationToken);
+
+    public async Task<BoLocThiSinhDto> GetBoLocAsync(CancellationToken cancellationToken)
+    {
+        var dong = await dbContext.ThiSinhs.AsNoTracking()
+            .Select(x => new { x.Lop, x.PhongThi, x.Ca })
+            .Distinct()
+            .ToListAsync(cancellationToken);
+
+        static List<string> GiaTri(IEnumerable<string?> nguon) =>
+            [.. nguon.OfType<string>().Where(x => x.Length > 0).Distinct().Order(StringComparer.CurrentCulture)];
+
+        return new BoLocThiSinhDto(GiaTri(dong.Select(x => x.Lop)), GiaTri(dong.Select(x => x.PhongThi)), GiaTri(dong.Select(x => x.Ca)));
+    }
 
     public async Task<ThiSinhChiTietDto?> GetByMstsAsync(string msts, CancellationToken cancellationToken)
     {
@@ -126,6 +155,14 @@ public sealed class EfTruyXuatThiSinh(CampusExamDbContext dbContext) : ITruyXuat
             x.ThiSinh.Lop,
             x.ThiSinh.NoiSinh,
             x.ThiSinh.Cccd,
+            x.ThiSinh.Email,
+            x.ThiSinh.DiaChi,
+            x.ThiSinh.Truong,
+            x.ThiSinh.Khoa,
+            x.ThiSinh.BoMon,
+            x.ThiSinh.Nganh,
+            x.ThiSinh.PhongThi,
+            x.ThiSinh.Ca,
             (TrangThaiTaiKhoan)x.TaiKhoan.TrangThai,
             !x.TaiKhoan.PhaiDoiMatKhau,
             x.TaiKhoan.LanDNCuoi,

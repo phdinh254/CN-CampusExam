@@ -1,4 +1,4 @@
-using CampusExam.Application.CauHoi;
+﻿using CampusExam.Application.CauHoi;
 using CampusExam.Application.Common.Models;
 using CampusExam.Application.KetQua;
 using CampusExam.Domain.Entities;
@@ -159,6 +159,7 @@ public sealed class EfTruyXuatCauHoi(
             cauHoi.DaD,
             cauHoi.DapAnDung,
             cauHoi.CoDinhDa == 1,
+            cauHoi.GhiChu,
             (TrangThaiSuDung)cauHoi.TrangThai,
             hinhAnh,
             soDeDaDung,

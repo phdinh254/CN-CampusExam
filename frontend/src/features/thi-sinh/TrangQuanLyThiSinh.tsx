@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { HopThoaiXacNhan } from "../../components/HopThoaiXacNhan";
 import { BieuTuong } from "../../components/BieuTuong";
 import { LoiApiHttp } from "../../services/khachHttp";
-import type { GioiTinh, ThiSinhChiTiet, ThiSinhTomTat, TrangDuLieu, TrangThaiTaiKhoan } from "../../types/api";
+import type { GioiTinh, ThiSinhChiTiet, ThiSinhTomTat, ThongTinThemThiSinh, TrangDuLieu, TrangThaiTaiKhoan } from "../../types/api";
 import { thiSinhApi } from "./api";
 import {
   GIOI_TINH,
@@ -43,6 +43,14 @@ function tone(msts: string) {
 
 type Editor = { mode: "create" } | { mode: "edit"; msts: string; chiTiet: ThiSinhChiTiet | null };
 type ConfirmKind = "toggle" | "reset" | "delete";
+
+/** Ô nhập theo tệp danh sách của nhà trường, xếp hai ô mỗi hàng; độ dài tối đa theo cột THISINH. */
+const O_THONG_TIN_THEM: [keyof ThongTinThemThiSinh, string, number][][] = [
+  [["email", "Thư điện tử", 100], ["diaChi", "Địa chỉ", 200]],
+  [["truong", "Trường", 150], ["khoa", "Khoa", 100]],
+  [["boMon", "Bộ môn", 100], ["nganh", "Ngành", 100]],
+  [["phongThi", "Phòng thi", 50], ["ca", "Ca", 20]],
+];
 
 export default function TrangQuanLyThiSinh() {
   const [query, setQuery] = useState("");
@@ -302,7 +310,6 @@ export default function TrangQuanLyThiSinh() {
           <section aria-labelledby="student-dialog-title" aria-modal="true" className="form-dialog" role="dialog">
             <header>
               <div>
-                <span aria-hidden="true" className="dialog-accent" />
                 <div><h3 id="student-dialog-title">{editor.mode === "create" ? "Thêm thí sinh" : `Sửa hồ sơ ${editor.msts}`}</h3></div>
               </div>
               <button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setEditor(null)} type="button"><BieuTuong name="x" size={19} /></button>
@@ -353,6 +360,22 @@ export default function TrangQuanLyThiSinh() {
                         {formErrors.cccd && <small className="field-error">{formErrors.cccd}</small>}
                       </label>
                     </div>
+                    {O_THONG_TIN_THEM.map((hang) => (
+                      <div className="dialog-field-grid" key={hang[0][0]}>
+                        {hang.map(([key, nhan, toiDa]) => (
+                          <label className="dialog-field" key={key}><span>{nhan}</span>
+                            <input
+                              inputMode={key === "email" ? "email" : undefined}
+                              maxLength={toiDa}
+                              onChange={(event) => capNhatForm(key, event.target.value)}
+                              type={key === "email" ? "email" : "text"}
+                              value={form[key]}
+                            />
+                            {formErrors[key] && <small className="field-error">{formErrors[key]}</small>}
+                          </label>
+                        ))}
+                      </div>
+                    ))}
                   </>
                 )}
               </div>

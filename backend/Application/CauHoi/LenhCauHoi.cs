@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace CampusExam.Application.CauHoi;
 
@@ -31,6 +31,10 @@ public abstract class NoiDungCauHoiCommand
 
     /// <summary>true: giữ nguyên thứ tự phương án khi sinh đề (ví dụ "Cả A và B đều đúng").</summary>
     public bool CoDinhDapAn { get; init; }
+
+    /// <summary>Ghi chú nội bộ (ví dụ mã chuẩn đầu ra), không hiện cho thí sinh.</summary>
+    [StringLength(500, ErrorMessage = "Ghi chú không được vượt quá 500 ký tự.")]
+    public string? GhiChu { get; init; }
 }
 
 /// <summary>

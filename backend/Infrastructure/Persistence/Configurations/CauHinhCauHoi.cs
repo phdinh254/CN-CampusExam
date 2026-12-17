@@ -1,4 +1,4 @@
-using CampusExam.Domain.Entities;
+﻿using CampusExam.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -28,6 +28,7 @@ internal sealed class CauHinhCauHoi : IEntityTypeConfiguration<CauHoi>
         entity.Property(x => x.DaD).HasColumnName("DAD").HasColumnType("nvarchar(1000)").HasMaxLength(1000).IsRequired();
         entity.Property(x => x.DapAnDung).HasColumnName("DAPANDUNG").HasColumnType("char(1)").HasMaxLength(1).IsFixedLength().IsUnicode(false).IsRequired();
         entity.Property(x => x.CoDinhDa).HasColumnName("CODINHDA").HasColumnType("smallint");
+        entity.Property(x => x.GhiChu).HasColumnName("GHICHU").HasColumnType("nvarchar(500)").HasMaxLength(500);
         entity.Property(x => x.TrangThai).HasColumnName("TRANGTHAI").HasColumnType("smallint");
         entity.Property(x => x.NgayTao).HasColumnName("NGAYTAO");
         entity.Property(x => x.NgayCapNhat).HasColumnName("NGAYCAPNHAT");

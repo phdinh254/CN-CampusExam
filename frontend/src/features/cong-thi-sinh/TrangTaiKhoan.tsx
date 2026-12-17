@@ -38,6 +38,14 @@ export default function TrangTaiKhoan() {
         ["Lớp", hoSo.lop],
         ["Nơi sinh", hoSo.noiSinh],
         ["Số CCCD", hoSo.cccd],
+        ["Thư điện tử", hoSo.email],
+        ["Địa chỉ", hoSo.diaChi],
+        ["Trường", hoSo.truong],
+        ["Khoa", hoSo.khoa],
+        ["Bộ môn", hoSo.boMon],
+        ["Ngành", hoSo.nganh],
+        ["Phòng thi", hoSo.phongThi],
+        ["Ca", hoSo.ca],
       ]
     : [];
 

@@ -11,7 +11,6 @@
 
 
 .confirm-dialog { width: min(440px, 100%); }
-.dialog-accent { flex: none; align-self: stretch; width: 4px; min-height: 22px; border-radius: 2px; background: var(--primary); }
 .dialog-icon.danger { color: var(--danger); background: #fdecec; }
 .confirm-message p { margin: 0; color: #475467; font-size: var(--fs-base); line-height: var(--lh-relaxed); }
 

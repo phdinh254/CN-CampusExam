@@ -27,6 +27,24 @@ public class ThiSinh
 
     public string? Cccd { get; set; }
 
+    public string? Email { get; set; }
+
+    public string? DiaChi { get; set; }
+
+    public string? Truong { get; set; }
+
+    public string? Khoa { get; set; }
+
+    public string? BoMon { get; set; }
+
+    public string? Nganh { get; set; }
+
+    /// <summary>Thông tin hồ sơ từ tệp nhập; vị trí thi thật vẫn là số máy khi phân công.</summary>
+    public string? PhongThi { get; set; }
+
+    /// <summary>Thông tin hồ sơ từ tệp nhập; một kỳ thi vẫn là một ca.</summary>
+    public string? Ca { get; set; }
+
     public DateTime NgayTao { get; set; }
 
     /// <summary>Mật khẩu mặc định khi tạo hoặc cấp lại tài khoản.</summary>

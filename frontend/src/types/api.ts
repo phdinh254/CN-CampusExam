@@ -114,6 +114,8 @@ export type CauHoiChiTiet = {
   phuongAnD: string;
   dapAnDung: DapAn;
   coDinhDapAn: boolean;
+  /** Ghi chú nội bộ (vd. mã chuẩn đầu ra), không hiện cho thí sinh. */
+  ghiChu: string | null;
   trangThai: TrangThaiSuDung;
   hinhAnh: { maTN: number; viTri: ViTriHinhAnh; thuTu: number; url: string; altText: string | null }[];
   /** Số đề gốc chứa câu hỏi; lớn hơn 0 thì không xóa được. */
@@ -131,6 +133,7 @@ export type NoiDungCauHoi = {
   phuongAnD: string;
   dapAnDung: DapAn;
   coDinhDapAn: boolean;
+  ghiChu: string | null;
 };
 
 export type TaoCauHoiRequest = NoiDungCauHoi & { maKQHT: number; maMD: MaMucDo };
@@ -165,6 +168,8 @@ export type ThiSinhTomTat = {
   ngaySinh: string;
   gioiTinh: GioiTinh | null;
   lop: string | null;
+  phongThi: string | null;
+  ca: string | null;
   trangThaiTaiKhoan: TrangThaiTaiKhoan;
   /** false khi thí sinh còn dùng mật khẩu mặc định (ngày sinh). */
   daDoiMatKhau: boolean;
@@ -172,7 +177,19 @@ export type ThiSinhTomTat = {
   ngayTao: string;
 };
 
-export type ThiSinhChiTiet = ThiSinhTomTat & {
+/** Thông tin theo tệp danh sách của nhà trường. Phòng thi và ca chỉ là thông tin hồ sơ, không dùng để phân công. */
+export type ThongTinThemThiSinh = {
+  email: string | null;
+  diaChi: string | null;
+  truong: string | null;
+  khoa: string | null;
+  boMon: string | null;
+  nganh: string | null;
+  phongThi: string | null;
+  ca: string | null;
+};
+
+export type ThiSinhChiTiet = ThiSinhTomTat & ThongTinThemThiSinh & {
   noiSinh: string | null;
   cccd: string | null;
   lanDNCuoi: string | null;
@@ -181,7 +198,7 @@ export type ThiSinhChiTiet = ThiSinhTomTat & {
 };
 
 /** `GET /toi/ho-so`: hồ sơ thí sinh tự xem; không có dữ liệu quản trị. */
-export type HoSoCaNhan = {
+export type HoSoCaNhan = ThongTinThemThiSinh & {
   msts: string;
   hoTen: string;
   ngaySinh: string;
@@ -192,7 +209,7 @@ export type HoSoCaNhan = {
   ngayTao: string;
 };
 
-export type HoSoThiSinh = {
+export type HoSoThiSinh = ThongTinThemThiSinh & {
   hoTen: string;
   ngaySinh: string;
   gioiTinh: GioiTinh | null;
@@ -204,8 +221,13 @@ export type HoSoThiSinh = {
 /** Tạo kèm tài khoản: tên đăng nhập = MSTS, mật khẩu mặc định = ngày sinh ddMMyyyy. */
 export type TaoThiSinhRequest = HoSoThiSinh & { msts: string };
 
+/** `GET /thi-sinh/bo-loc`: các giá trị đang có trong hồ sơ thí sinh. */
+export type BoLocThiSinh = { lop: string[]; phongThi: string[]; ca: string[] };
+
 export type TruyVanThiSinh = TruyVanTrang & {
   lop?: string;
+  phongThi?: string;
+  ca?: string;
   trangThai?: TrangThaiTaiKhoan;
   daDoiMatKhau?: boolean;
   /** `msts`, `hoTen`, `lop`, `ngayTao`; tiền tố `-` là giảm dần. */
@@ -280,7 +302,7 @@ export type LanImport = {
   nguoiThucHien: string;
 };
 
-export type DongXemTruocThiSinh = {
+export type DongXemTruocThiSinh = ThongTinThemThiSinh & {
   soDong: number;
   msts: string | null;
   hoTen: string | null;

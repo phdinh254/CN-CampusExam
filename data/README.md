@@ -43,8 +43,8 @@ Mỗi tệp câu hỏi có đủ 10 câu cho mỗi mức độ: Dễ, Trung bìn
 **Thí sinh (Excel):**
 
 - **Cột bắt buộc:** Mã số thí sinh (hoặc Số báo danh), Họ và tên, Ngày sinh (`dd/MM/yyyy` hoặc ô ngày của Excel).
-- Các cột khác (Thư điện tử, Địa chỉ, Phòng thi, Ca…) được bỏ qua.
-- **Cột tuỳ chọn:** Giới tính, Lớp, Nơi sinh, CCCD.
+- **Cột tuỳ chọn** theo tệp danh sách của nhà trường: Thư điện tử, Địa chỉ, Trường, Khoa, Bộ môn, Ngành, Phòng thi, Ca; thêm Giới tính, Lớp, Nơi sinh, CCCD.
+- Phòng thi và Ca chỉ lưu vào hồ sơ thí sinh, không tự phân công vào kỳ thi.
 - **Định dạng ô:** để dạng văn bản để Excel không làm mất số 0 ở đầu.
 - **Tài khoản sau khi nhập:** tên đăng nhập là mã số thí sinh, mật khẩu mặc định là ngày sinh dạng `ddMMyyyy`. Ví dụ thí sinh `110123901` sinh ngày 01/01/2005 có mật khẩu `01012005`.
 

@@ -39,31 +39,45 @@ const khopDuongDan = (pathname: string, to: string) => pathname === to || pathna
 
 /**
  * Header một tầng: logo · menu chính · tài khoản. Màn rộng hiện menu ngang có menu con thả xuống;
- * màn hẹp gom menu vào ngăn kéo mở bằng nút hamburger. Menu đóng khi chọn mục, đổi trang, bấm ra ngoài hoặc nhấn Escape.
+ * màn hẹp gom menu vào ngăn kéo mở bằng nút hamburger. Menu con hiện khi rê chuột vào nhóm, bấm tên nhóm để ghim;
+ * menu đóng khi chọn mục, đổi trang, bấm ra ngoài hoặc nhấn Escape.
  */
 export function ThanhDieuHuong({ nhanVung, trangChu, phanTu, taiKhoan, kieu }: ThanhDieuHuongProps) {
   const { pathname } = useLocation();
   const idNganKeo = useId();
   const headerRef = useRef<HTMLElement>(null);
-  // Ghi kèm đường dẫn lúc mở: sang trang khác thì menu tự coi như đã đóng, không cần effect đặt lại state.
-  const [nhomMo, setNhomMo] = useState<{ nhan: string; tai: string } | null>(null);
+  // Nhóm ghim (bấm vào tên nhóm) ghi kèm đường dẫn lúc mở: sang trang khác thì tự coi như đã bỏ ghim, không cần effect đặt lại state.
+  const [nhomGhim, setNhomGhim] = useState<{ nhan: string; tai: string } | null>(null);
+  // Nhóm đang được rê chuột vào (chỉ chuột, không tính chạm trên màn cảm ứng).
+  const [nhomRe, setNhomRe] = useState<string | null>(null);
   const [nganKeo, setNganKeo] = useState<string | null>(null);
-  const nhomDangMo = nhomMo?.tai === pathname ? nhomMo.nhan : null;
   const thuGon = useKhopManHinh(NGUONG_THU_GON[kieu]);
+  const nhomDangGhim = !thuGon && nhomGhim?.tai === pathname ? nhomGhim.nhan : null;
+  // Rê chuột sang nhóm khác thì hiện nhóm đó; rời ra thì trở về nhóm đang ghim (nếu có).
+  const nhomDangMo = (thuGon ? null : nhomRe) ?? nhomDangGhim;
   const nganKeoMo = thuGon && nganKeo === pathname;
 
   const dongHet = () => {
-    setNhomMo(null);
+    setNhomGhim(null);
+    setNhomRe(null);
     setNganKeo(null);
   };
 
   useEffect(() => {
-    if (!nhomDangMo && !nganKeoMo) return undefined;
+    if (!nhomDangGhim && !nganKeoMo) return undefined;
     const dong = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !headerRef.current?.contains(event.target as Node)) {
-        setNhomMo(null);
-        setNganKeo(null);
+      if (event instanceof KeyboardEvent) {
+        if (event.key === "Escape") {
+          setNhomGhim(null);
+          setNhomRe(null);
+          setNganKeo(null);
+        }
+        return;
       }
+      const dich = event.target as Element;
+      // Nhóm ghim chỉ giữ khi bấm vào chính tên nhóm hoặc menu con của nó; ngăn kéo giữ khi bấm trong header.
+      if (nhomDangGhim && dich.closest?.("[data-nhom]")?.getAttribute("data-nhom") !== nhomDangGhim) setNhomGhim(null);
+      if (nganKeoMo && !headerRef.current?.contains(dich)) setNganKeo(null);
     };
     document.addEventListener("mousedown", dong);
     document.addEventListener("keydown", dong);
@@ -71,7 +85,7 @@ export function ThanhDieuHuong({ nhanVung, trangChu, phanTu, taiKhoan, kieu }: T
       document.removeEventListener("mousedown", dong);
       document.removeEventListener("keydown", dong);
     };
-  }, [nhomDangMo, nganKeoMo]);
+  }, [nhomDangGhim, nganKeoMo]);
 
   const lopHeader = ["ce-nav", `ce-nav--${kieu}`, thuGon ? "ce-nav--gon" : "", nganKeoMo ? "ce-nav--mo" : ""].filter(Boolean).join(" ");
 
@@ -96,15 +110,24 @@ export function ThanhDieuHuong({ nhanVung, trangChu, phanTu, taiKhoan, kieu }: T
                 );
               }
               const mo = nhomDangMo === p.nhan;
+              const ghim = nhomDangGhim === p.nhan;
               const dangChon = p.tienTo ? khopDuongDan(pathname, p.tienTo) : p.muc.some((m) => khopDuongDan(pathname, m.to));
               const idMenuCon = `${idNganKeo}-${p.muc[0].to.split("/").pop()}`;
               return (
-                <li className={mo ? "ce-nav-item ce-nav-group is-open" : "ce-nav-item ce-nav-group"} key={p.nhan}>
+                // Menu con nằm trong <li> và chồng lên mép dưới nút, nên rê từ tên nhóm xuống menu con không rời khỏi vùng này.
+                <li
+                  className={mo ? "ce-nav-item ce-nav-group is-open" : "ce-nav-item ce-nav-group"}
+                  data-nhom={p.nhan}
+                  key={p.nhan}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setNhomRe(p.nhan); }}
+                  onPointerLeave={(e) => { if (e.pointerType === "mouse") setNhomRe((cu) => (cu === p.nhan ? null : cu)); }}
+                >
                   <button
                     aria-controls={idMenuCon}
                     aria-expanded={mo}
                     className={dangChon ? "ce-nav-link active" : "ce-nav-link"}
-                    onClick={() => setNhomMo(mo ? null : { nhan: p.nhan, tai: pathname })}
+                    // Bấm lần đầu: ghim; bấm lại: bỏ ghim, menu vẫn hiện nếu chuột còn rê trên nhóm.
+                    onClick={() => setNhomGhim(ghim ? null : { nhan: p.nhan, tai: pathname })}
                     type="button"
                   >
                     <span className="ce-nav-label" data-label={p.nhan}>{p.nhan}</span>

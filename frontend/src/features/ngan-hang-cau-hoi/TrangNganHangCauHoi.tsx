@@ -428,7 +428,6 @@ export default function TrangNganHangCauHoi() {
           <section aria-labelledby="question-dialog-title" aria-modal="true" className="form-dialog question-dialog" role="dialog">
             <header>
               <div>
-                <span aria-hidden="true" className="dialog-accent" />
                 <div><h3 id="question-dialog-title">{editor.mode === "create" ? "Thêm câu hỏi" : `Sửa câu hỏi ${editingDetail?.maCauHoi ?? ""}`}</h3></div>
               </div>
               <button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => dongEditor()} type="button"><BieuTuong name="x" size={19} /></button>
@@ -499,6 +498,14 @@ export default function TrangNganHangCauHoi() {
                         })}
                       </div>
                       {formErrors.dapAnDung && <small className="field-error">{formErrors.dapAnDung}</small>}
+                    </section>
+
+                    <section className="qf-section">
+                      <div className="qf-section-head"><h4><label htmlFor="qf-ghi-chu">Ghi chú</label></h4><small>Không hiện cho thí sinh</small></div>
+                      <div className="dialog-field">
+                        <textarea id="qf-ghi-chu" maxLength={GIOI_HAN.ghiChu} onChange={(event) => capNhatForm("ghiChu", event.target.value)} placeholder="Ví dụ: mã chuẩn đầu ra IU05.2.1.1" rows={2} value={form.ghiChu} />
+                        {formErrors.ghiChu && <small className="field-error">{formErrors.ghiChu}</small>}
+                      </div>
                     </section>
 
                   </>

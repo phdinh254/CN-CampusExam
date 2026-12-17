@@ -14,18 +14,19 @@ export type TrangThaiBieuMauCauHoi = {
   phuongAnD: string;
   dapAnDung: DapAn;
   coDinhDapAn: boolean;
+  ghiChu: string;
 };
 
 export type LoiBieuMauCauHoi = Partial<Record<keyof TrangThaiBieuMauCauHoi, string>>;
 
-export const GIOI_HAN = { noiDung: 4000, phuongAn: 1000 } as const;
+export const GIOI_HAN = { noiDung: 4000, phuongAn: 1000, ghiChu: 500 } as const;
 
 export function phuongAnKey(dapAn: DapAn): "phuongAnA" | "phuongAnB" | "phuongAnC" | "phuongAnD" {
   return `phuongAn${dapAn}`;
 }
 
 export function taoFormTrong(maKQHT: number | "" = ""): TrangThaiBieuMauCauHoi {
-  return { maKQHT, maMD: 1, noiDung: "", phuongAnA: "", phuongAnB: "", phuongAnC: "", phuongAnD: "", dapAnDung: "A", coDinhDapAn: false };
+  return { maKQHT, maMD: 1, noiDung: "", phuongAnA: "", phuongAnB: "", phuongAnC: "", phuongAnD: "", dapAnDung: "A", coDinhDapAn: false, ghiChu: "" };
 }
 
 export function formTuChiTiet(cauHoi: CauHoiChiTiet): TrangThaiBieuMauCauHoi {
@@ -39,6 +40,7 @@ export function formTuChiTiet(cauHoi: CauHoiChiTiet): TrangThaiBieuMauCauHoi {
     phuongAnD: cauHoi.phuongAnD,
     dapAnDung: cauHoi.dapAnDung,
     coDinhDapAn: cauHoi.coDinhDapAn,
+    ghiChu: cauHoi.ghiChu ?? "",
   };
 }
 
@@ -54,6 +56,7 @@ export function kiemTraForm(form: TrangThaiBieuMauCauHoi, taoMoi: boolean): LoiB
     if (!value) errors[key] = `Nhập phương án ${dapAn}.`;
     else if (value.length > GIOI_HAN.phuongAn) errors[key] = `Phương án không được vượt quá ${GIOI_HAN.phuongAn} ký tự.`;
   }
+  if (form.ghiChu.trim().length > GIOI_HAN.ghiChu) errors.ghiChu = `Ghi chú không được vượt quá ${GIOI_HAN.ghiChu} ký tự.`;
   return errors;
 }
 
@@ -66,6 +69,7 @@ export function noiDungGui(form: TrangThaiBieuMauCauHoi): NoiDungCauHoi {
     phuongAnD: form.phuongAnD.trim(),
     dapAnDung: form.dapAnDung,
     coDinhDapAn: form.coDinhDapAn,
+    ghiChu: form.ghiChu.trim() || null,
   };
 }
 
@@ -76,7 +80,7 @@ export function yeuCauTao(form: TrangThaiBieuMauCauHoi): TaoCauHoiRequest {
 
 /** Lỗi theo trường từ ProblemDetails → lỗi của form (chỉ giữ trường form có). */
 export function loiTuServer(errors: Record<string, string[]>): LoiBieuMauCauHoi {
-  const keys: (keyof TrangThaiBieuMauCauHoi)[] = ["maKQHT", "maMD", "noiDung", "phuongAnA", "phuongAnB", "phuongAnC", "phuongAnD", "dapAnDung"];
+  const keys: (keyof TrangThaiBieuMauCauHoi)[] = ["maKQHT", "maMD", "noiDung", "phuongAnA", "phuongAnB", "phuongAnC", "phuongAnD", "dapAnDung", "ghiChu"];
   const result: LoiBieuMauCauHoi = {};
   for (const key of keys) {
     if (errors[key]?.length) result[key] = errors[key].join(" ");

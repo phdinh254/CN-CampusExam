@@ -1,5 +1,6 @@
 import { khachHttp } from "../../services/khachHttp";
 import type {
+  BoLocThiSinh,
   HoSoThiSinh,
   LanImport,
   TaoThiSinhRequest,
@@ -19,6 +20,8 @@ export const thiSinhApi = {
     khachHttp.get<TrangDuLieu<ThiSinhTomTat>>("/thi-sinh", { query: truyVan, signal }),
 
   lop: (signal?: AbortSignal) => khachHttp.get<string[]>("/thi-sinh/lop", { signal }),
+
+  boLoc: (signal?: AbortSignal) => khachHttp.get<BoLocThiSinh>("/thi-sinh/bo-loc", { signal }),
 
   chiTiet: (msts: string, signal?: AbortSignal) => khachHttp.get<ThiSinhChiTiet>(duongDan(msts), { signal }),
 

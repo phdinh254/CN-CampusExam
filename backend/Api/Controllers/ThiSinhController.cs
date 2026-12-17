@@ -1,4 +1,4 @@
-using CampusExam.Api.Authorization;
+﻿using CampusExam.Api.Authorization;
 using CampusExam.Api.Common;
 using CampusExam.Application.Common;
 using CampusExam.Application.Common.Models;
@@ -28,6 +28,11 @@ public class ThiSinhController(
     [ProducesResponseType<IReadOnlyList<string>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<string>>> GetLop(CancellationToken cancellationToken) =>
         Ok(await thiSinhQuery.GetLopAsync(cancellationToken));
+
+    [HttpGet("bo-loc")]
+    [ProducesResponseType<BoLocThiSinhDto>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<BoLocThiSinhDto>> GetBoLoc(CancellationToken cancellationToken) =>
+        Ok(await thiSinhQuery.GetBoLocAsync(cancellationToken));
 
     [HttpGet("{msts}")]
     [ProducesResponseType<ThiSinhChiTietDto>(StatusCodes.Status200OK)]

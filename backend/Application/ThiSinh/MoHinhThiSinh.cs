@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using CampusExam.Application.Common.Json;
 using CampusExam.Application.Common.Models;
@@ -35,10 +35,15 @@ public sealed record ThiSinhTomTatDto(
     DateOnly NgaySinh,
     GioiTinh? GioiTinh,
     string? Lop,
+    string? PhongThi,
+    string? Ca,
     TrangThaiTaiKhoan TrangThaiTaiKhoan,
     bool DaDoiMatKhau,
     int SoLuotThi,
     DateTime NgayTao);
+
+/// <summary>Các giá trị đang có trong hồ sơ thí sinh, cho bộ lọc khi phân công.</summary>
+public sealed record BoLocThiSinhDto(IReadOnlyList<string> Lop, IReadOnlyList<string> PhongThi, IReadOnlyList<string> Ca);
 
 /// <param name="SoLanPhanCong">Số kỳ thi được phân công; lớn hơn 0 thì không xóa được.</param>
 public sealed record ThiSinhChiTietDto(
@@ -49,6 +54,14 @@ public sealed record ThiSinhChiTietDto(
     string? Lop,
     string? NoiSinh,
     string? Cccd,
+    string? Email,
+    string? DiaChi,
+    string? Truong,
+    string? Khoa,
+    string? BoMon,
+    string? Nganh,
+    string? PhongThi,
+    string? Ca,
     TrangThaiTaiKhoan TrangThaiTaiKhoan,
     bool DaDoiMatKhau,
     DateTime? LanDNCuoi,
@@ -67,6 +80,12 @@ public sealed class TruyVanThiSinh : TruyVanTrang
 
     [StringLength(50, ErrorMessage = "Lớp không được vượt quá 50 ký tự.")]
     public string? Lop { get; init; }
+
+    [StringLength(50, ErrorMessage = "Phòng thi không được vượt quá 50 ký tự.")]
+    public string? PhongThi { get; init; }
+
+    [StringLength(20, ErrorMessage = "Ca không được vượt quá 20 ký tự.")]
+    public string? Ca { get; init; }
 
     [RegularExpression("^(khoa|hoat_dong)$", ErrorMessage = "Trạng thái chỉ nhận khoa hoặc hoat_dong.")]
     public string? TrangThai { get; init; }
@@ -109,6 +128,31 @@ public abstract class HoSoThiSinhCommand : IValidatableObject
 
     [RegularExpression("^[0-9]{12}$", ErrorMessage = "CCCD gồm đúng 12 chữ số.")]
     public string? Cccd { get; init; }
+
+    [StringLength(100, ErrorMessage = "Thư điện tử không được vượt quá 100 ký tự.")]
+    [EmailAddress(ErrorMessage = "Thư điện tử không hợp lệ.")]
+    public string? Email { get; init; }
+
+    [StringLength(200, ErrorMessage = "Địa chỉ không được vượt quá 200 ký tự.")]
+    public string? DiaChi { get; init; }
+
+    [StringLength(150, ErrorMessage = "Trường không được vượt quá 150 ký tự.")]
+    public string? Truong { get; init; }
+
+    [StringLength(100, ErrorMessage = "Khoa không được vượt quá 100 ký tự.")]
+    public string? Khoa { get; init; }
+
+    [StringLength(100, ErrorMessage = "Bộ môn không được vượt quá 100 ký tự.")]
+    public string? BoMon { get; init; }
+
+    [StringLength(100, ErrorMessage = "Ngành không được vượt quá 100 ký tự.")]
+    public string? Nganh { get; init; }
+
+    [StringLength(50, ErrorMessage = "Phòng thi không được vượt quá 50 ký tự.")]
+    public string? PhongThi { get; init; }
+
+    [StringLength(20, ErrorMessage = "Ca không được vượt quá 20 ký tự.")]
+    public string? Ca { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
@@ -157,4 +201,12 @@ public sealed record HoSoCaNhanDto(
     string? Lop,
     string? NoiSinh,
     string? Cccd,
+    string? Email,
+    string? DiaChi,
+    string? Truong,
+    string? Khoa,
+    string? BoMon,
+    string? Nganh,
+    string? PhongThi,
+    string? Ca,
     DateTime NgayTao);

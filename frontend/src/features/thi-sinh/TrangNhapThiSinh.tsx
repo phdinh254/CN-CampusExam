@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { BieuTuong } from "../../components/BieuTuong";
 import { VungTaiTep, type TrangThaiTep } from "../../components/VungTaiTep";
 import { LoiApiHttp } from "../../services/khachHttp";
-import type { LanImport, TrangDuLieu, XemTruocNhapThiSinh } from "../../types/api";
+import type { DongXemTruocThiSinh, LanImport, TrangDuLieu, XemTruocNhapThiSinh } from "../../types/api";
 import { dinhDangDungLuong, dinhDangGio } from "../ngan-hang-cau-hoi/hienThiNhap";
 import { KICH_THUOC_TEP_EXCEL_TOI_DA, nhapThiSinhApi } from "./api";
 import { dinhDangNgaySinh } from "./bieuMauThiSinh";
@@ -18,6 +18,29 @@ function thongBaoLoi(error: unknown) {
     }
   }
   return "Không thể kết nối máy chủ. Vui lòng thử lại.";
+}
+
+type CotThem = Exclude<keyof DongXemTruocThiSinh, "soDong" | "msts" | "hoTen" | "ngaySinh" | "loi" | "hopLe">;
+
+/** Cột không bắt buộc của bảng xem trước, theo thứ tự tệp mẫu; chỉ hiện cột mà tệp có dữ liệu. */
+const COT_THEM: [CotThem, string][] = [
+  ["email", "THƯ ĐIỆN TỬ"],
+  ["diaChi", "ĐỊA CHỈ"],
+  ["truong", "TRƯỜNG"],
+  ["khoa", "KHOA"],
+  ["boMon", "BỘ MÔN"],
+  ["nganh", "NGÀNH"],
+  ["phongThi", "PHÒNG THI"],
+  ["ca", "CA"],
+  ["gioiTinh", "GIỚI TÍNH"],
+  ["lop", "LỚP"],
+  ["noiSinh", "NƠI SINH"],
+  ["cccd", "CCCD"],
+];
+
+function giaTriCot(dong: DongXemTruocThiSinh, key: CotThem): string {
+  if (key === "gioiTinh") return dong.gioiTinh === "nam" ? "Nam" : dong.gioiTinh === "nu" ? "Nữ" : "—";
+  return dong[key] ?? "—";
 }
 
 export default function TrangNhapThiSinh() {
@@ -107,6 +130,7 @@ export default function TrangNhapThiSinh() {
   }
 
   const dongHienThi = xemTruoc ? xemTruoc.dong.filter((dong) => !chiDongLoi || !dong.hopLe) : [];
+  const cotHienThi = xemTruoc ? COT_THEM.filter(([key]) => xemTruoc.dong.some((dong) => dong[key] != null)) : [];
   const trangThaiTep: TrangThaiTep | null = dangDoc ? { nhan: "Đang kiểm tra…", loai: "busy" }
     : xemTruoc?.maXemTruoc ? { nhan: "Hợp lệ", loai: "ok" }
     : xemTruoc ? { nhan: xemTruoc.tongDong === 0 ? "Không có thí sinh" : `${xemTruoc.soDongLoi} dòng lỗi`, loai: "error" }
@@ -185,7 +209,7 @@ export default function TrangNhapThiSinh() {
             </div>
             <div className="table-scroll">
               <table className="data-table import-table">
-                <thead><tr><th>DÒNG</th><th>MSTS</th><th>HỌ VÀ TÊN</th><th>NGÀY SINH</th><th>GIỚI TÍNH</th><th>LỚP</th><th>CCCD</th><th>KIỂM TRA</th></tr></thead>
+                <thead><tr><th>DÒNG</th><th>MSTS</th><th>HỌ VÀ TÊN</th><th>NGÀY SINH</th>{cotHienThi.map(([, nhan]) => <th key={nhan}>{nhan}</th>)}<th>KIỂM TRA</th></tr></thead>
                 <tbody>
                   {dongHienThi.map((dong) => (
                     <tr className={dong.hopLe ? undefined : "import-row-error"} key={dong.soDong}>
@@ -193,9 +217,7 @@ export default function TrangNhapThiSinh() {
                       <td><strong>{dong.msts ?? "—"}</strong></td>
                       <td>{dong.hoTen ?? "—"}</td>
                       <td>{dong.ngaySinh ? dinhDangNgaySinh(dong.ngaySinh) : "—"}</td>
-                      <td>{dong.gioiTinh === "nam" ? "Nam" : dong.gioiTinh === "nu" ? "Nữ" : "—"}</td>
-                      <td>{dong.lop ?? "—"}</td>
-                      <td>{dong.cccd ?? "—"}</td>
+                      {cotHienThi.map(([key, nhan]) => <td key={nhan}>{giaTriCot(dong, key)}</td>)}
                       <td>
                         {dong.hopLe
                           ? <span className="status-dot status-active">Hợp lệ</span>

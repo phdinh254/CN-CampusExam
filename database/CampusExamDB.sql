@@ -133,6 +133,14 @@ CREATE TABLE dbo.THISINH (
     LOP          nvarchar(50)   NULL,
     NOISINH      nvarchar(200)  NULL,
     CCCD         char(12)       NULL,
+    EMAIL        varchar(100)   NULL,
+    DIACHI       nvarchar(200)  NULL,
+    TRUONG       nvarchar(150)  NULL,
+    KHOA         nvarchar(100)  NULL,
+    BOMON        nvarchar(100)  NULL,
+    NGANH        nvarchar(100)  NULL,
+    PHONGTHI     nvarchar(50)   NULL,     -- thông tin hồ sơ từ tệp nhập, không dùng để phân công
+    CA           nvarchar(20)   NULL,     -- như trên; một kỳ thi vẫn là một ca
     NGAYTAO      datetime2      NOT NULL,
     CONSTRAINT PK_THISINH PRIMARY KEY CLUSTERED (MSTS),
     CONSTRAINT AK_AK_THISINH_MTK_THISINH UNIQUE (MTK),
@@ -187,6 +195,7 @@ CREATE TABLE dbo.CAUHOI (
     NGAYCAPNHAT  datetime2       NULL,
     MACAUHOI     varchar(20)     NOT NULL, -- KYHIEU + MAMD + '-' + STT, VD A1-1
     KYHIEU       char(1)         NOT NULL,
+    GHICHU       nvarchar(500)   NULL,     -- cột Ghi chú của mẫu IU03, vd. mã chuẩn đầu ra; không trả cho thí sinh
     PHIENBAN     rowversion      NOT NULL,
     CONSTRAINT PK_CAUHOI PRIMARY KEY CLUSTERED (MACH),
     CONSTRAINT AK_AK_CAUHOI_MACAUHOI_CAUHOI UNIQUE (MACAUHOI),
