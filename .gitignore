@@ -79,4 +79,5 @@ Desktop.ini
 App_Data/
 
 # File mẫu của giảng viên, không đưa lên repo
+data/
 data/du-lieu-mau/

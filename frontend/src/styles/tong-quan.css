@@ -2,7 +2,7 @@
 .tq-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
 .tq-panel { display: flex; flex-direction: column; min-width: 0; padding: 20px; }
 .tq-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 14px; }
-.tq-panel-head h3 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); line-height: var(--lh-snug); }
+.tq-panel-head h2 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); line-height: var(--lh-snug); }
 .tq-more { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-size: var(--fs-body); font-weight: 600; text-decoration: none; }
 .tq-more:hover { text-decoration: underline; }
 .tq-panel-foot { align-self: flex-start; margin-top: auto; padding-top: 12px; }

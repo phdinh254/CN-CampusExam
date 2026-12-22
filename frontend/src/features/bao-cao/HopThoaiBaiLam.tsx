@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useEffect, useState } from "react";
 
 import { BieuTuong } from "../../components/BieuTuong";
@@ -38,7 +39,7 @@ export function HopThoaiBaiLam({ maKT, msts, onDong }: { maKT: number; msts: str
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onDong(); }}>
-      <section aria-labelledby="bai-lam-title" aria-modal="true" className="form-dialog bc-bai-lam" role="dialog">
+      <section aria-labelledby="bai-lam-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog bc-bai-lam" role="dialog">
         <header>
           <div>
             <span className="dialog-icon"><BieuTuong name="file" size={20} /></span>

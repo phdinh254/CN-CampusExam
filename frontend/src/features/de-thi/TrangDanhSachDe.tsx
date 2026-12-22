@@ -72,7 +72,7 @@ export default function TrangDanhSachDe() {
     <div className="page-stack paper-page">
       <section className="page-heading-row">
         <div>
-          <h2>Danh sách đề thi</h2>
+          <h1>Danh sách đề thi</h1>
         </div>
         <div className="heading-actions">
           <Link className="button button-primary" to="/quan-tri/sinh-de"><BieuTuong name="sparkles" size={17} /> Sinh đề</Link>
@@ -100,17 +100,17 @@ export default function TrangDanhSachDe() {
         ) : (
           <>
             <div className="table-scroll">
-              <table className="data-table">
-                <thead><tr><th>MÃ ĐỀ</th><th>MA TRẬN</th><th>SỐ CÂU</th><th>ĐỀ CON</th><th>KỲ THI</th><th>NGÀY SINH</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
+              <table className="data-table ce-records">
+                <thead><tr><th>MÃ ĐỀ</th><th>MA TRẬN</th><th>SỐ CÂU</th><th>ĐỀ CON</th><th>KỲ THI</th><th>NGÀY TẠO</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.maDe}>
                       <td><Link className="matrix-name" to={`/quan-tri/de-thi/${item.maDe}`}><strong>{item.maDeGocHienThi}</strong></Link></td>
-                      <td>{item.tenMT}</td>
-                      <td>{item.tongSoCau}</td>
-                      <td>{item.soDeCon}</td>
-                      <td>{item.daGanKyThi ? <span className="status-dot status-active">Đã gắn</span> : <span className="muted-cell">Chưa</span>}</td>
-                      <td><span className="muted-cell">{dinhDangNgay(item.ngayTao)}</span></td>
+                      <td data-nhan="Ma trận">{item.tenMT}</td>
+                      <td data-nhan="Số câu">{item.tongSoCau}</td>
+                      <td data-nhan="Đề con">{item.soDeCon}</td>
+                      <td data-nhan="Kỳ thi">{item.daGanKyThi ? <span className="status-dot status-active">Đã gắn</span> : <span className="muted-cell">Chưa</span>}</td>
+                      <td data-nhan="Ngày tạo"><span className="muted-cell">{dinhDangNgay(item.ngayTao)}</span></td>
                       <td>
                         <div className="row-actions">
                           <Link aria-label={`Xem ${item.maDeGocHienThi}`} className="row-action" title="Xem đề" to={`/quan-tri/de-thi/${item.maDe}`}><BieuTuong name="eye" size={16} /></Link>

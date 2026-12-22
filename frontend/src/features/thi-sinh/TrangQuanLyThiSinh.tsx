@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -78,9 +79,10 @@ export default function TrangQuanLyThiSinh() {
   const lamMoi = useCallback(() => setReloadKey((value) => value + 1), []);
 
   useEffect(() => {
+    if (query.trim() === tuKhoa) return;
     const timer = window.setTimeout(() => { setTuKhoa(query.trim()); setTrang(1); }, 300);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, tuKhoa]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -222,7 +224,7 @@ export default function TrangQuanLyThiSinh() {
   return (
     <div className="page-stack">
       <section className="page-heading-row">
-        <div><h2>Quản lý thí sinh</h2></div>
+        <div><h1>Quản lý thí sinh</h1></div>
         <div className="heading-actions">
           <Link className="button button-secondary" to="/quan-tri/thi-sinh/nhap"><BieuTuong name="upload" size={17} /> Nhập từ Excel</Link>
           <button className="button button-primary" onClick={moThem} type="button"><BieuTuong name="plus" size={17} /> Thêm thí sinh</button>
@@ -255,7 +257,7 @@ export default function TrangQuanLyThiSinh() {
         ) : (
           <>
             <div className="table-scroll" aria-busy={loading}>
-              <table className="data-table student-table">
+              <table className="data-table ce-records student-table">
                 <thead><tr><th>THÍ SINH</th><th>MÃ SỐ</th><th>LỚP</th><th>LƯỢT THI</th><th>TRẠNG THÁI</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {(data?.duLieu ?? []).map((item) => (
@@ -266,10 +268,10 @@ export default function TrangQuanLyThiSinh() {
                           <div><strong>{item.hoTen}</strong><small>{dinhDangNgaySinh(item.ngaySinh)}{item.gioiTinh && ` - ${GIOI_TINH[item.gioiTinh]}`}</small></div>
                         </div>
                       </td>
-                      <td><strong className="question-code">{item.msts}</strong></td>
-                      <td>{item.lop ?? <span className="muted-cell">—</span>}</td>
-                      <td>{item.soLuotThi}</td>
-                      <td>
+                      <td data-nhan="Mã số"><strong className="question-code">{item.msts}</strong></td>
+                      <td data-nhan="Lớp">{item.lop ?? <span className="muted-cell">—</span>}</td>
+                      <td data-nhan="Lượt thi">{item.soLuotThi}</td>
+                      <td data-nhan="Trạng thái">
                         <span className={`status-dot ${item.trangThaiTaiKhoan === "hoat_dong" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThaiTaiKhoan]}</span>
                         {!item.daDoiMatKhau && <small className="password-hint">Chưa đổi mật khẩu</small>}
                       </td>
@@ -307,7 +309,7 @@ export default function TrangQuanLyThiSinh() {
 
       {editor && (
         <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setEditor(null); }}>
-          <section aria-labelledby="student-dialog-title" aria-modal="true" className="form-dialog" role="dialog">
+          <section aria-labelledby="student-dialog-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog" role="dialog">
             <header>
               <div>
                 <div><h3 id="student-dialog-title">{editor.mode === "create" ? "Thêm thí sinh" : `Sửa hồ sơ ${editor.msts}`}</h3></div>

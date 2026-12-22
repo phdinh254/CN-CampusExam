@@ -139,7 +139,7 @@ export default function TrangNhapThiSinh() {
   return (
     <div className="page-stack">
       <section className="page-heading-row">
-        <div><h2>Nhập thí sinh từ Excel</h2></div>
+        <div><h1>Nhập thí sinh từ Excel</h1></div>
         <div className="heading-actions">
           <Link className="button button-secondary" to="/quan-tri/thi-sinh"><BieuTuong name="chevron-left" size={17} /> Thí sinh</Link>
           <button className="button button-secondary" onClick={() => void taiTepMau()} type="button"><BieuTuong name="download" size={17} /> Tải tệp mẫu</button>

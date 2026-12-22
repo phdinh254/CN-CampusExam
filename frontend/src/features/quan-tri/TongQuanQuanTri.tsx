@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -109,10 +110,10 @@ function HopThoaiHoatDong({ now, onDong }: { now: number; onDong: () => void }) 
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onDong(); }}>
-      <section aria-labelledby="activity-dialog-title" aria-modal="true" className="form-dialog tq-activity-dialog" role="dialog">
+      <section aria-labelledby="activity-dialog-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog tq-activity-dialog" role="dialog">
         <header>
           <div><span className="dialog-icon"><BieuTuong name="activity" size={20} /></span><h3 id="activity-dialog-title">Hoạt động gần đây</h3></div>
-          <button aria-label="Đóng" autoFocus className="dialog-close" onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
+          <button aria-label="Đóng" data-focus="" className="dialog-close" onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
         </header>
         <div className="dialog-body">
           {loi && <TrangThaiTrong bieuTuong="alert" tieuDe="Chưa tải được nhật ký" moTa="Vui lòng thử lại sau." />}
@@ -138,6 +139,8 @@ function HopThoaiHoatDong({ now, onDong }: { now: number; onDong: () => void }) 
 export default function TongQuanQuanTri() {
   const [tongCauHoi, setTongCauHoi] = useState<{ tong: number; dangDung: number } | null>(null);
   const [tongThiSinh, setTongThiSinh] = useState<{ tong: number; chuaDoiMatKhau: number } | null>(null);
+  const [tongKyThi, setTongKyThi] = useState<number>();
+  const [loiTai, setLoiTai] = useState(false);
   const [dsKyThi, setDsKyThi] = useState<KyThiTomTat[] | null>(null);
   const [nhatKy, setNhatKy] = useState<NhatKy[] | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -147,23 +150,26 @@ export default function TongQuanQuanTri() {
 
   useEffect(() => {
     const huy = new AbortController();
+    const baoLoi = () => { if (!huy.signal.aborted) setLoiTai(true); };
+    kyThiApi.danhSach({ kichThuocTrang: 1 }, huy.signal)
+      .then((ds) => setTongKyThi(ds.tongSoDong)).catch(baoLoi);
     cauHoiApi.thongKe(huy.signal)
       .then((tk) => setTongCauHoi({ tong: tk.tongSo, dangDung: tk.dangSuDung }))
-      .catch(() => undefined);
+      .catch(baoLoi);
     Promise.all([
       thiSinhApi.danhSach({ kichThuocTrang: 1 }, huy.signal),
       thiSinhApi.danhSach({ kichThuocTrang: 1, daDoiMatKhau: false }, huy.signal),
     ])
       .then(([tatCa, chuaDoi]) => setTongThiSinh({ tong: tatCa.tongSoDong, chuaDoiMatKhau: chuaDoi.tongSoDong }))
-      .catch(() => undefined);
+      .catch(baoLoi);
     Promise.all([
       kyThiApi.danhSach({ trangThai: "dang_thi", kichThuocTrang: 100 }, huy.signal),
       kyThiApi.danhSach({ trangThai: "da_phat_hanh", kichThuocTrang: 100 }, huy.signal),
       kyThiApi.danhSach({ trangThai: "da_ket_thuc", kichThuocTrang: 100 }, huy.signal),
     ])
       .then((ketQua) => { setDsKyThi(ketQua.flatMap((t) => t.duLieu)); setNow(Date.now()); })
-      .catch(() => setDsKyThi([]));
-    nhatKyApi.ganDay(SO_NHAT_KY, huy.signal).then(setNhatKy).catch(() => setNhatKy([]));
+      .catch(baoLoi);
+    nhatKyApi.ganDay(SO_NHAT_KY, huy.signal).then(setNhatKy).catch(baoLoi);
     // Thời gian tương đối và "bắt đầu sau" cập nhật mỗi phút.
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => { huy.abort(); window.clearInterval(timer); };
@@ -214,16 +220,17 @@ export default function TongQuanQuanTri() {
     <div className="page-stack dashboard-page">
       <section className="page-heading-row">
         <div>
-          <h2>Tổng quan</h2>
+          <h1>Tổng quan</h1>
         </div>
         <div className="date-chip"><BieuTuong name="calendar" size={18} /><span><small>Hôm nay</small><strong>{dinhDangNgay.format(new Date(now))}</strong></span></div>
       </section>
 
+      {loiTai && <div role="alert" className="form-alert">Một số dữ liệu chưa tải được. Hãy tải lại trang để cập nhật.</div>}
       <section className="stats-grid">
-        {the.map((t) => (
-          <Link aria-label={`${t.nhan}: ${t.giaTri}. Xem chi tiết`} className="stat-card stat-link" key={t.nhan} title={t.dinhNghia} to={t.den}>
+        {the.map((t, i) => (
+          <Link className="stat-card stat-link" key={t.nhan} title={t.dinhNghia} to={t.den}>
             <div className="stat-card-main">
-              <span>{t.nhan}</span>
+              <span><BieuTuong name={(["book", "calendar", "users", "activity"] as const)[i]} size={17} />{t.nhan}</span>
               <strong>{t.giaTri}</strong>
               <small>{t.phu}</small>
             </div>
@@ -232,12 +239,18 @@ export default function TongQuanQuanTri() {
         ))}
       </section>
 
+      <nav className="ce-quick" aria-label="Thao tác nhanh">
+        <Link className="button button-primary" to="/quan-tri/ky-thi"><BieuTuong name="calendar" size={16} />Kỳ thi{tongKyThi !== undefined && ` (${dinhDangSo.format(tongKyThi)})`}</Link>
+        <Link className="button button-secondary" to="/quan-tri/sinh-de"><BieuTuong name="sparkles" size={16} />Sinh đề thi</Link>
+        <Link className="button button-secondary" to="/quan-tri/cau-hoi/nhap"><BieuTuong name="upload" size={16} />Nhập câu hỏi</Link>
+        <Link className="button button-secondary" to="/quan-tri/phan-cong-thi"><BieuTuong name="id-card" size={16} />Phân công thi</Link>
+      </nav>
       <section className="tq-grid">
         <KhungLuotThi kyThi={dsKyThi} now={now} />
 
         <article className="panel tq-panel">
           <header className="tq-panel-head">
-            <h3>Kỳ thi</h3>
+            <h2>Kỳ thi</h2>
             <div aria-label="Lọc theo trạng thái" className="segmented" role="group">
               {([["tat_ca", `Tất cả (${dangThi.length + sapToi.length})`], ["dang_thi", `Đang thi (${dangThi.length})`], ["da_phat_hanh", `Sắp diễn ra (${sapToi.length})`]] as const).map(([giaTri, nhan]) => (
                 <button aria-pressed={loc === giaTri} key={giaTri} onClick={() => setLoc(giaTri)} type="button">{nhan}</button>
@@ -291,7 +304,7 @@ export default function TongQuanQuanTri() {
 
       <article className="panel tq-panel">
         <header className="tq-panel-head">
-          <h3>Hoạt động gần đây</h3>
+          <h2>Hoạt động gần đây</h2>
           {nhatKy && nhatKy.length > 0 && (
             <button className="tq-more tq-more-button" onClick={() => setXemNhatKy(true)} type="button">Xem tất cả <BieuTuong name="chevron-right" size={15} /></button>
           )}

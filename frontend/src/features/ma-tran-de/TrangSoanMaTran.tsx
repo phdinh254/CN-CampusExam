@@ -231,7 +231,7 @@ export default function TrangSoanMaTran() {
       <section className="page-heading-row">
         <div>
           <Link className="back-link" to="/quan-tri/ma-tran-de"><BieuTuong name="arrow-left" size={15} /> Danh sách ma trận</Link>
-          <h2>{tenMT || "Tạo ma trận đề"}</h2>
+          <h1>{tenMT || "Tạo ma trận đề"}</h1>
           <p>
             {chiTiet ? <span className={`status-dot ${lopTrangThaiMaTran[chiTiet.trangThai]}`}>{nhanTrangThaiMaTran[chiTiet.trangThai]}</span> : <span className="status-dot">Chưa lưu</span>}
             {chiTiet?.daSinhDe && " · Đã sinh đề"}
@@ -255,7 +255,7 @@ export default function TrangSoanMaTran() {
         <div className="matrix-setup">
           <section className="panel matrix-step">
             <header>
-              <h3>1. Chọn KQHT</h3>
+              <h2>1. Chọn KQHT</h2>
               {kqhtConLai.length > 1 && <button className="button button-secondary" onClick={() => themKqht(kqhtConLai)} type="button"><BieuTuong name="plus" size={16} /> Thêm tất cả ({kqhtConLai.length})</button>}
             </header>
             {kqhtConLai.length > 0 ? (
@@ -273,7 +273,7 @@ export default function TrangSoanMaTran() {
 
           <section className="panel matrix-step">
             <header>
-              <h3>2. Tỷ lệ mức độ</h3>
+              <h2>2. Tỷ lệ mức độ</h2>
               <span className={tyLeHopLe(tyLeChung) ? "matrix-sum matrix-sum-ok" : "matrix-sum matrix-sum-bad"}>Tổng {tongTyLeChung}%</span>
             </header>
             <div className="matrix-ratio">
@@ -299,7 +299,7 @@ export default function TrangSoanMaTran() {
       )}
 
       <section className="panel table-panel">
-        {!chiXem && <div className="matrix-step-title"><h3>3. Số câu từng KQHT</h3></div>}
+        {!chiXem && <div className="matrix-step-title"><h2>3. Số câu từng KQHT</h2></div>}
         {loiTruong.cauTruc && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loiTruong.cauTruc}</span></div>}
 
         <div className="table-scroll">

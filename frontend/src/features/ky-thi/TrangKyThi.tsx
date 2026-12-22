@@ -53,7 +53,7 @@ function KhoiNoiBat({ kyThi }: { kyThi: KyThiTomTat }) {
     <section className="exam-overview">
       <div className="exam-overview-main">
         <span className="eyebrow">{dangThi ? "ĐANG DIỄN RA" : "SẮP DIỄN RA"}</span>
-        <h3>{kyThi.tenKT}</h3>
+        <h2>{kyThi.tenKT}</h2>
         <p>{kyThi.monThi} · {ngay} · {khungGio(kyThi.tgBatDau, kyThi.thoiLuong)}{kyThi.maDeGocHienThi && ` · Đề ${kyThi.maDeGocHienThi}`}</p>
         <div className="live-stats">
           <div><strong>{kyThi.soThiSinh}</strong><span>Thí sinh</span></div>
@@ -145,7 +145,7 @@ export default function TrangKyThi() {
     <div className="page-stack exam-page">
       <section className="page-heading-row">
         <div>
-          <h2>Quản lý kỳ thi</h2>
+          <h1>Quản lý kỳ thi</h1>
         </div>
         <div className="heading-actions">
           <button className="button button-primary" onClick={() => setForm({ kyThi: null })} type="button"><BieuTuong name="plus" size={17} /> Tạo kỳ thi</button>
@@ -175,7 +175,7 @@ export default function TrangKyThi() {
         ) : (
           <>
             <div className="table-scroll">
-              <table className="data-table exam-table">
+              <table className="data-table ce-records exam-table">
                 <thead><tr><th>KỲ THI</th><th>THỜI GIAN</th><th>ĐỀ GỐC</th><th>THÍ SINH</th><th>ĐÃ NỘP</th><th>TRẠNG THÁI</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {items.map((item) => {
@@ -185,11 +185,11 @@ export default function TrangKyThi() {
                     return (
                       <tr key={item.maKT}>
                         <td><div className="exam-name-cell"><div><strong>{item.tenKT}</strong><small>{item.monThi}</small></div></div></td>
-                        <td><div className="date-cell"><strong>{ngay}</strong><small>{khungGio(item.tgBatDau, item.thoiLuong)}</small></div></td>
-                        <td>{item.maDeGocHienThi ?? <span className="muted-cell">Chưa gắn</span>}</td>
-                        <td><span className="candidate-count"><BieuTuong name="users" size={16} /> {item.soThiSinh}</span></td>
-                        <td>{daBatDau && item.soThiSinh > 0 ? <div className="progress-cell"><span><i style={{ width: `${phanTram}%` }} /></span><strong>{item.soDaNop}/{item.soThiSinh}</strong></div> : <span className="muted-cell">—</span>}</td>
-                        <td><span className={`exam-status ${mauTrangThaiKyThi[item.trangThai]}`}>{nhanTrangThaiKyThi[item.trangThai]}</span></td>
+                        <td data-nhan="Thời gian"><div className="date-cell"><strong>{ngay}</strong><small>{khungGio(item.tgBatDau, item.thoiLuong)}</small></div></td>
+                        <td data-nhan="Đề gốc">{item.maDeGocHienThi ?? <span className="muted-cell">Chưa gắn</span>}</td>
+                        <td data-nhan="Thí sinh"><span className="candidate-count"><BieuTuong name="users" size={16} /> {item.soThiSinh}</span></td>
+                        <td data-nhan="Đã nộp">{daBatDau && item.soThiSinh > 0 ? <div className="progress-cell"><span><i style={{ width: `${phanTram}%` }} /></span><strong>{item.soDaNop}/{item.soThiSinh}</strong></div> : <span className="muted-cell">—</span>}</td>
+                        <td data-nhan="Trạng thái"><span className={`exam-status ${mauTrangThaiKyThi[item.trangThai]}`}>{nhanTrangThaiKyThi[item.trangThai]}</span></td>
                         <td>
                           <div className="row-actions">
                             <Link aria-label={`Gán đề và thí sinh cho ${item.tenKT}`} className="row-action" title="Gán đề và thí sinh" to={`/quan-tri/phan-cong-thi?maKT=${item.maKT}`}><BieuTuong name="users" size={16} /></Link>

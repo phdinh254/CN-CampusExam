@@ -1,0 +1,153 @@
+/* Quy tắc dùng chung của các màn hình trong khung điều hướng. */
+html { scroll-padding-top: 84px; }
+body:has([aria-modal="true"]) { overflow: hidden; }
+:where(button, a, select, input, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+:where(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }
+.ce-loading { padding: 36px; text-align: center; color: var(--muted); }
+.admin-content, .student-shell .student-content { padding: 28px var(--gutter) 48px; margin: 0 auto; width: 100%; max-width: 1640px; }
+.student-shell .student-content { max-width: 1220px; }
+.page-stack, .student-dashboard { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.page-stack > *, .student-dashboard > *, .panel, .heading-actions, .stats-grid > *, .dialog-field { min-width: 0; }
+.page-heading-row, .heading-actions { flex-wrap: wrap; gap: 12px; }
+.page-heading-row h1, .cand-page-head h1, .student-shell .cand-page-head h1 { overflow-wrap: anywhere; letter-spacing: -.035em; font-size: clamp(22px, 2vw, 28px); line-height: 1.35; }
+.panel, .stat-card, .form-dialog, .dmk-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 2px 3px #14254D04; }
+.panel-heading h2, .cand-welcome h2 { margin: 0; font-size: var(--fs-lg); letter-spacing: -.02em; }
+.panel-heading h2 + p { margin-top: 4px; }
+.button, .row-link, .pagination button, .row-action, .dialog-close { border-radius: var(--radius-control); }
+.button { line-height: 1.4; }
+.button svg, .row-link svg { flex: none; }
+.button-primary { box-shadow: 0 1px 2px #0E369A20; }
+.button:disabled { cursor: not-allowed; }
+.dialog-field > :is(input, textarea, select), .search-box, .table-toolbar select { border-radius: var(--radius-control); border-color: #BFCCDD; }
+.form-dialog { max-height: calc(100dvh - 32px); overflow: auto; }
+.form-dialog > header { background: var(--surface); }
+.form-dialog footer { background: var(--canvas); }
+.form-dialog .field-error { font-weight: 500; }
+.dialog-field :is(input, select, textarea):focus, .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-panel .data-table th, .data-table th { background: var(--canvas); color: #445570; font-weight: 600; letter-spacing: .025em; font-size: var(--fs-xs); }
+.data-table td { font-variant-numeric: tabular-nums; }
+.data-table tbody tr:hover > td { background-color: #F6F9FF; }
+.row-action, .dialog-close, .pagination button { min-height: 34px; min-width: 34px; color: var(--muted); }
+.outcome-row td code, .matrix-sum, .monitor-clock :is(span,small), .exam-status.neutral, .cand-status.tt-da-nop { color: #3B506E; }
+.paper-tabs button { border-radius: var(--radius-control); min-height: 40px; }
+.paper-options .correct > svg { vertical-align: middle; color: var(--success-text); margin-right: 6px; }
+.paper-questions { overflow-wrap: anywhere; }
+.exam-overview, .student-shell .cand-banner { background: var(--navy); border-radius: var(--radius); }
+.exam-overview-main::after { display: none; }
+.cand-agree { cursor: pointer; }
+.cand-agree:has(input:checked) { color: var(--primary-hover); }
+.cand-home { align-items: start; }
+.cand-welcome h2 { margin-bottom: 12px; }
+.ce-schedule .panel-heading { padding-block: 20px; }
+.ce-schedule .cand-exam-list li { padding-block: 20px; gap: 18px; }
+.ce-day { display: grid; justify-items: center; min-width: 72px; border-radius: 10px; color: var(--muted); background: var(--canvas); font-size: var(--fs-sm); padding: 8px; }
+.ce-day strong { font-size: var(--fs-2xl); line-height: 1.25; }
+.ce-available .ce-day { color: var(--primary-hover); background: var(--primary-soft); }
+.ce-schedule .cand-schedule-copy { overflow-wrap: anywhere; gap: 4px; }
+.ce-schedule .cand-schedule-copy strong { font-size: var(--fs-lg); }
+.ce-schedule .cand-schedule-copy b { color: var(--ink); font-weight: 600; }
+.ce-schedule .cand-schedule-copy span { font-variant-numeric: tabular-nums; }
+.ce-schedule li :is(.button,.row-link) { min-width: 112px; min-height: 44px; justify-content: center; }
+.ce-results td small { display: block; color: var(--muted); margin-top: 4px; }
+.ce-results .cand-score { font-size: var(--fs-xl); color: var(--primary-hover); }
+.ce-results .cell-action a { min-height: 40px; }
+.dashboard-page .stats-grid .stat-card, .page-stack .stats-grid .stat-card { padding: 18px; gap: 8px; min-height: 120px; }
+.dashboard-page .stat-card-main > span { font-size: var(--fs-base); color: var(--muted); gap: 8px; }
+.dashboard-page .stat-card-main > span svg { color: var(--primary); }
+.dashboard-page .stats-grid .stat-link > svg:last-child { align-self: flex-start; margin-top: 2px; }
+.ce-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.ce-quick .button { font-size: var(--fs-sm); min-height: 38px; }
+.dashboard-page .tq-grid { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+.dashboard-page .tq-exams { max-height: 360px; overflow-y: auto; padding-right: 6px; }
+.tq-panel-head, .segmented { flex-wrap: wrap; }
+.tq-exam { grid-template-columns: minmax(0, 1fr) auto auto; }
+.tq-exam .row-link { min-height: 36px; }
+.tq-panel-head h2 { font-size: var(--fs-lg); }
+.dashboard-page .stat-card-main small { line-height: 1.45; }
+@media (max-width: 1350px) {
+  .tq-exam { grid-template-areas: "main status action" "meta meta meta"; }
+  .dashboard-page .stat-card-main > span svg, .dashboard-page .stat-link > svg:last-child { display: none; }
+}
+@media (max-width: 1220px) and (min-width: 1101px), (max-width: 940px) {
+  .dashboard-page .tq-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-stack .stats-grid { grid-template-columns: repeat(2,minmax(0, 1fr)); }
+}
+@media (max-width: 850px) {
+  .ce-schedule .cand-exam-list li:not(.cand-empty) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+  .ce-schedule .ce-day { display: none; }
+  .ce-schedule .cand-schedule-copy { grid-column: 1 / -1; }
+  .ce-schedule .cand-status { justify-self: start; }
+  .ce-schedule li :is(.button, .row-link) { justify-self: end; min-width: 90px; }
+  .ce-results, .student-shell .data-table.ce-results { display: block; width: 100%; min-width: 0; }
+  .ce-results thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ce-results tbody { display: block; }
+  .ce-results tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px; border-top: 1px solid var(--line); }
+  .student-shell .data-table.ce-results td { white-space: normal; overflow-wrap: anywhere; padding: 0; border: none; width: auto; height: auto; }
+  .ce-results td[data-nhan] { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .ce-results td[data-nhan]::before { content: attr(data-nhan); font-size: var(--fs-base); color: var(--muted); }
+}
+@media (max-width: 760px) {
+  .admin-content, .student-shell .student-content { padding: 20px 12px 36px; }
+  .page-stack, .student-dashboard { gap: 16px; }
+  .page-heading-row .heading-actions > * { max-width: 100%; }
+  .row-action, .dialog-close, .pagination button, .heading-actions .button { min-width: 40px; min-height: 42px; }
+  .table-toolbar :is(select, input), .dialog-field :is(select, input, textarea) { font-size: var(--fs-md); }
+  .ce-quick { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ce-quick .button { padding-inline: 6px; min-height: 44px; }
+  .dashboard-page .stat-card-main > span svg { display: none; }
+  .page-stack .stats-grid { gap: 8px; }
+  .page-stack .stats-grid .stat-card { padding: 14px 12px; min-height: 100px; }
+  .page-stack .stat-card-main > span { font-size: var(--fs-sm); }
+  .page-stack .stat-card-main > strong { font-size: var(--fs-2xl); }
+  .dashboard-page .tq-exams { max-height: none; }
+  .dashboard-page .tq-exam { grid-template-areas: "main status" "meta meta" "action action"; grid-template-columns: minmax(0, 1fr) auto; }
+  .dashboard-page .tq-exam .row-link { justify-self: stretch; justify-content: center; }
+}
+@media (max-width: 365px) {
+  .ce-schedule .cand-exam-list li:not(.cand-empty) { grid-template-columns: minmax(0, 1fr); }
+  .ce-schedule li :is(.button, .row-link) { justify-self: stretch; margin: 0; }
+  .ce-quick .button svg { display: none; }
+  .page-stack .stat-card-main > strong { font-size: var(--fs-xl); }
+}
+
+.dashboard-page .stat-card-main small { white-space: normal; overflow-wrap: anywhere; }
+.exam-overview { min-height: 0; }
+.exam-overview-main { padding: 20px 24px; min-width: 0; overflow-wrap: anywhere; }
+.live-stats { margin: 16px 0 0; flex-wrap: wrap; }
+.table-toolbar { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .table-toolbar select { max-width: 100%; font-size: var(--fs-sm); min-height: 44px; padding-inline: 10px; }
+  .table-toolbar .search-box { min-width: 0; flex-basis: 100%; }
+  .table-toolbar { padding: 12px; }
+  .admin-content .table-scroll .ce-records { display: block; min-width: 0; width: 100%; }
+  .ce-records thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .ce-records tbody { display: block; }
+  .ce-records tr { display: grid; gap: 8px; padding: 16px; grid-template-columns: minmax(0,1fr); border-bottom: 1px solid var(--line); }
+  .admin-content .ce-records tbody tr td { display: block; min-width: 0; max-width: none; width: auto; padding: 0; border: 0; height: auto; white-space: normal; overflow-wrap: anywhere; }
+  .admin-content .ce-records tbody tr td[data-nhan] { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; text-align: end; }
+  .ce-records td[data-nhan]::before { content: attr(data-nhan); font-size: var(--fs-sm); color: var(--muted); margin-right: auto; }
+  .ce-records td .password-hint { width: 100%; }
+  .ce-records .row-actions { justify-content: flex-end; gap: 8px; }
+  .ce-records .row-actions .row-action { border: 1px solid var(--line); width: 44px; height: 44px; }
+  .ce-records td:last-child { text-align: right; }
+  .exam-overview-main { padding: 16px; }
+  .live-stats { gap: 16px; }
+  .exam-overview .live-clock { padding: 16px; min-height: 0; }
+  .exam-overview .live-clock strong { font-size: var(--fs-2xl); }
+}
+@media (max-width: 365px) {
+  .table-toolbar select { flex-basis: 100%; }
+  .ce-quick .button { padding-inline: 4px; }
+}
+
+.dialog-backdrop { grid-template-columns: minmax(0,1fr); }
+.form-dialog .dialog-body { max-height: max(140px, calc(100dvh - 200px)); }
+.form-dialog :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+@media (max-width: 620px) {
+  .dialog-backdrop .form-dialog { border-radius: 14px 14px 0 0; max-width: 100%; }
+  .form-dialog footer { flex-wrap: wrap; }
+  .form-dialog footer .button { min-height: 44px; padding-inline: 12px; }
+  .ce-header .cand-user-info { display: none; }
+}

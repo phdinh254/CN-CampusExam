@@ -46,35 +46,36 @@ export function MenuTaiKhoan({ hoTen, nhanNgan, thongTin = [], chuCai, muc, onDa
   }, [mo]);
 
   return (
-    <div className="cand-user" ref={vungRef}>
+    <div className="cand-user" ref={vungRef} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setMo(false);
+    }}>
       <button
         aria-controls={idMenu}
         aria-expanded={mo}
-        aria-haspopup="menu"
-        aria-label={`Tài khoản: ${hoTen}`}
         className="cand-user-btn"
         onClick={() => setMo((x) => !x)}
         ref={nutRef}
         title={hoTen}
         type="button"
       >
-        <span aria-hidden="true" className="avatar">{chuCai}</span>
-        <span aria-hidden="true" className="cand-user-info">
+        <span className="sr-only">Tài khoản </span>
+        <span className="avatar">{chuCai}</span>
+        <span className="cand-user-info">
           <strong>{hoTen}</strong>
           <small>{nhanNgan}</small>
         </span>
         <span aria-hidden="true" className="cand-caret"><BieuTuong name="chevron-down" size={14} /></span>
       </button>
       {mo && (
-        <div className="cand-user-menu" id={idMenu} role="menu">
+        <div className="cand-user-menu" id={idMenu}>
           <div className="cand-user-menu-head">
             <p><BieuTuong name="user" size={16} /><span>Họ tên: <strong>{hoTen}</strong></span></p>
             {thongTin.map((t) => <p key={t.nhan}><BieuTuong name={t.icon} size={16} /><span>{t.nhan}: <strong>{t.giaTri}</strong></span></p>)}
           </div>
           {muc.map((m) => (
-            <Link key={m.to} onClick={() => setMo(false)} role="menuitem" to={m.to}><BieuTuong name={m.icon} size={16} /> {m.nhan}</Link>
+            <Link key={m.to} onClick={() => setMo(false)} to={m.to}><BieuTuong name={m.icon} size={16} /> {m.nhan}</Link>
           ))}
-          <button className="cand-user-menu-logout" onClick={onDangXuat} role="menuitem" type="button">
+          <button className="cand-user-menu-logout" onClick={onDangXuat} type="button">
             <BieuTuong name="logout" size={16} /> Đăng xuất
           </button>
         </div>

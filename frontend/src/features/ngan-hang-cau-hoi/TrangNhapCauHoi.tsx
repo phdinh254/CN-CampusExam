@@ -111,7 +111,7 @@ export default function TrangNhapCauHoi() {
   return (
     <div className="page-stack">
       <section className="page-heading-row">
-        <div><h2>Nhập câu hỏi từ Word</h2></div>
+        <div><h1>Nhập câu hỏi từ Word</h1></div>
         <div className="heading-actions">
           <Link className="button button-secondary" to="/quan-tri/cau-hoi"><BieuTuong name="chevron-left" size={17} /> Ngân hàng câu hỏi</Link>
         </div>

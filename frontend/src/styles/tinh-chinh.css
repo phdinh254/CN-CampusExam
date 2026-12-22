@@ -2,8 +2,8 @@
 
 .page-stack { width: 100%; max-width: none; gap: 18px; }
 
-.welcome-row h2,
-.page-heading-row h2 { margin-bottom: 0; font-size: var(--fs-2xl); }
+.welcome-row h1,
+.page-heading-row h1 { margin-bottom: 0; font-size: var(--fs-2xl); }
 .welcome-row p,
 .page-heading-row p { font-size: var(--fs-base); }
 .date-chip { min-width: 194px; }
@@ -62,7 +62,7 @@
 
 .exam-overview { grid-template-columns: 1fr 320px; }
 .exam-overview-main { padding: 26px 30px; }
-.exam-overview-main h3 { font-size: var(--fs-2xl); }
+.exam-overview-main h2 { font-size: var(--fs-2xl); }
 .exam-overview-main > p { font-size: var(--fs-sm); }
 .live-stats strong { font-size: var(--fs-2xl); }
 .live-stats span { font-size: var(--fs-xs); }

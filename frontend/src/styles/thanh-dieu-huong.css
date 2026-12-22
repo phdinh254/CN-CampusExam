@@ -1,146 +1,50 @@
-/*
- * Header CampusExam (ThanhDieuHuong + MenuTaiKhoan): một thanh 64px, logo bên trái · menu chính ở giữa · tài khoản bên phải.
- * Nền navy #162570, chữ menu #e4ecf5, rê chuột có gạch chân chạy từ giữa ra, mục đang chọn đậm 600.
- * Mọi màu đi qua biến --nav-* để đổi ở một chỗ.
- * Chế độ thu gọn (.ce-nav--gon, bật theo ngưỡng của từng vai trò trong ThanhDieuHuong.tsx) gom menu vào ngăn kéo.
- */
-.ce-nav {
-  --nav-h: 64px;
-  --nav-pad: 14px;
-  --nav-navy: #162570;
-  --nav-bg: var(--nav-navy);
-  --nav-ink: #E4ECF5;
-  --nav-ink-strong: #FFFFFF;
-  --nav-underline: #E4ECF5;
-  --nav-chevron: #B5B5B5;
-  --nav-brand-accent: #93C5FD;
-  --nav-hover-bg: rgba(228,236,245,.1);
-  --nav-focus: #FFFFFF;
-  --nav-avatar-bg: #E4ECF5;
-  --nav-avatar-ink: var(--nav-navy);
-  --nav-sub: rgba(228,236,245,.72);
-  /* Menu thả xuống và ngăn kéo: nền trắng. */
-  --nav-dd-border: #E0E0E0;
-  --nav-dd-title: #0647C9;
-  --nav-dd-ink: #1C1D1E;
-  --nav-dd-hover: #EEF3FD;
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background-color: var(--nav-bg);
+.admin-shell, .student-shell { --rail: 244px; --bar: 68px; padding-left: var(--rail); background: var(--canvas); }
+:is(.admin-shell, .student-shell):has(.ce-side.compact) { --rail: 76px; }
+.ce-skip { position: fixed; top: -100px; left: 12px; background: white; padding: 12px; z-index: 90; }
+.ce-skip:focus { top: 8px; }
+.ce-side, .ce-drawer { background: var(--surface); color: var(--ink); padding: 0 12px; }
+.ce-side { position: fixed; inset: 0 auto 0 0; width: var(--rail); border-right: 1px solid var(--line); z-index: 32; overflow: auto; }
+.ce-brand, .ce-link, .ce-header, .ce-trail, .ce-find, .ce-tool, .ce-drawer > div, .ce-search > div {
+  display: flex; align-items: center; gap: 12px;
 }
-.ce-nav-inner { display: flex; align-items: center; gap: 24px; max-width: var(--nav-max, 1200px); height: var(--nav-h); margin: 0 auto; padding: 0 var(--nav-gutter, 20px); }
-/* Nội dung trang của cả hai khu vực rộng hết màn với lề 16px (tinh-chinh.css): canh logo và tài khoản theo đúng mép đó. */
-.admin-shell .ce-nav, .student-shell .ce-nav { --nav-max: none; --nav-gutter: 16px; }
-
-/* ---------- Logo ---------- */
-.ce-nav-brand { display: flex; flex: none; align-items: center; gap: 10px; color: var(--nav-ink-strong); }
-.ce-nav-brand strong { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); letter-spacing: -.01em; }
-.ce-nav-brand em { font-style: normal; color: var(--nav-brand-accent); }
-.ce-nav-brand:focus-visible { border-radius: 8px; outline: 2px solid var(--nav-focus); outline-offset: 4px; }
-
-/* ---------- Menu chính ---------- */
-.ce-nav-menu { flex: 1; align-self: stretch; min-width: 0; }
-.ce-nav-menu > ul { display: flex; align-items: stretch; justify-content: center; gap: 4px; height: 100%; margin: 0; padding: 0; list-style: none; }
-/* Thí sinh chỉ có 2 mục: canh trái ngay sau logo. */
-.ce-nav--thi-sinh .ce-nav-menu > ul { justify-content: flex-start; }
-.ce-nav-item { position: relative; display: flex; }
-
-.ce-nav-link {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 var(--nav-pad);
-  border: 0;
-  color: var(--nav-ink);
-  background: transparent;
-  font: inherit;
-  font-size: var(--fs-base);
-  font-weight: 500;
-  line-height: 1.5;
-  letter-spacing: .3px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color var(--dur-hover) ease;
+.ce-brand { height: var(--bar); padding: 0 10px; font-size: var(--fs-xl); letter-spacing: -.045em; gap: 9px; }
+.ce-brand span { color: var(--primary); }
+.ce-side nav, .ce-drawer nav { padding-block: 14px 28px; }
+.ce-group h2 { margin: 24px 12px 8px; font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ce-link { border-radius: var(--radius-control); padding: 10px 12px; min-height: 42px; margin-block: 2px; color: #354663; font-weight: 500; transition: background .16s; }
+.ce-link svg { color: #586B89; flex: none; }
+.ce-link:hover, .ce-tool:hover, .ce-find:hover { background: var(--canvas); color: var(--primary); }
+.ce-link[aria-current] { color: var(--primary-hover); background: var(--primary-soft); font-weight: 600; }
+.ce-link:is(:hover, [aria-current]) svg { color: var(--primary); }
+.compact :is(.ce-link span, h2, strong) { display: none; }
+.compact :is(.ce-link, .ce-brand) { justify-content: center; padding-inline: 0; }
+.compact .ce-group { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+.ce-header {
+  position: sticky; top: 0; z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line);
+  height: var(--bar); padding: 0 var(--gutter); gap: 16px;
+  --nav-hover-bg: var(--canvas); --nav-focus: var(--primary); --nav-avatar-ink: var(--primary-hover);
+  --nav-avatar-bg: var(--primary-soft); --nav-chevron: var(--muted); --nav-sub: var(--muted);
+  --nav-dd-border: var(--line); --nav-dd-ink: var(--ink); --nav-dd-hover: var(--primary-soft); --nav-dd-title: var(--primary);
 }
-/* Gạch chân chạy từ giữa ra hai bên. */
-.ce-nav-link::after {
-  content: "";
-  position: absolute;
-  right: var(--nav-pad);
-  bottom: 14px;
-  left: var(--nav-pad);
-  height: 2px;
-  border-radius: 2px;
-  background: var(--nav-underline);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 380ms var(--ease-out);
-}
-.ce-nav-link:hover, .ce-nav-link[aria-expanded="true"], .ce-nav-link.active { color: var(--nav-ink-strong); }
-.ce-nav-link:hover::after, .ce-nav-link[aria-expanded="true"]::after, .ce-nav-link.active::after { transform: scaleX(1); }
-.ce-nav-link.active { font-weight: 600; }
-.ce-nav-link:focus-visible { border-radius: 8px; outline: 2px solid var(--nav-focus); outline-offset: -10px; }
-
-/* Giữ sẵn bề rộng chữ đậm 600 để mục không xô lệch khi chuyển sang trạng thái đang chọn. */
-.ce-nav-label { display: inline-flex; flex-direction: column; }
-.ce-nav-label::after { content: attr(data-label); height: 0; overflow: hidden; font-weight: 600; visibility: hidden; pointer-events: none; user-select: none; }
-
-.ce-nav-chevron { flex: none; color: var(--nav-chevron); transition: transform var(--dur-trans) var(--ease-out); }
-.ce-nav-link[aria-expanded="true"] .ce-nav-chevron { transform: rotate(180deg); }
-
-/* ---------- Menu con thả xuống ---------- */
-.ce-nav-dropdown {
-  position: absolute;
-  top: calc(100% - 6px);
-  left: 4px;
-  z-index: 40;
-  display: grid;
-  gap: 2px;
-  min-width: 232px;
-  padding: 8px;
-  border: 1px solid var(--nav-dd-border);
-  border-radius: 10px;
-  background: #FFFFFF;
-  box-shadow: 0 12px 32px rgba(22,37,112,.14);
-  /* Ẩn bằng opacity + visibility (không dùng display: none) để cả lúc hiện lẫn lúc ẩn đều mờ dần 180ms. */
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(-4px);
-  transition: opacity 180ms ease, transform 180ms var(--ease-out), visibility 0s linear 180ms;
-}
-.ce-nav-group-title { display: none; margin-bottom: 4px; padding: 6px 12px 8px; border-bottom: 1px solid var(--nav-dd-border); color: var(--nav-dd-title); font-size: var(--fs-base); font-weight: 600; line-height: 1.5; letter-spacing: .2px; white-space: nowrap; }
-.ce-nav-group.is-open > .ce-nav-dropdown { opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition-delay: 0s; }
-/* Nhóm cuối canh phải để menu con không tràn khỏi màn hình. */
-.ce-nav-group:last-child > .ce-nav-dropdown { right: 4px; left: auto; }
-.ce-nav-dropdown a {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 8px 12px;
-  border-radius: 6px;
-  color: var(--nav-dd-ink);
-  font-size: var(--fs-base);
-  font-weight: 500;
-  line-height: 1.47;
-  letter-spacing: .2px;
-  white-space: nowrap;
-  transition: color var(--dur-hover) ease, background-color var(--dur-hover) ease;
-}
-.ce-nav-dropdown a:hover { color: var(--nav-dd-title); background: var(--nav-dd-hover); }
-.ce-nav-dropdown a.active { color: var(--nav-dd-title); background: var(--nav-dd-hover); font-weight: 600; }
-.ce-nav-dropdown a:focus-visible { outline: 2px solid var(--nav-dd-title); outline-offset: -2px; }
-
-/* ---------- Khu vực bên phải ---------- */
-.ce-nav-actions { display: flex; flex: none; align-items: center; gap: 8px; }
-.ce-nav-toggle { display: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; color: var(--nav-ink-strong); background: transparent; cursor: pointer; transition: background-color var(--dur-hover) ease; }
-.ce-nav-toggle:hover, .ce-nav-toggle[aria-expanded="true"] { background: var(--nav-hover-bg); }
-.ce-nav-toggle:focus-visible { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
-.ce-nav-backdrop { display: none; }
-
-/* Cụm tài khoản: avatar + họ tên + vai trò, nhấn mở menu (họ tên, liên kết tài khoản, đăng xuất). */
+.ce-tool, .ce-find { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: var(--radius-control); cursor: pointer; justify-content: center; min-height: 36px; }
+.ce-tool { flex: 0 0 36px; }
+.ce-open { display: none; }
+.ce-trail { min-width: 0; gap: 8px; color: var(--muted); margin-right: auto; }
+.ce-trail strong { font-weight: 600; color: var(--ink); }
+.ce-trail :is(strong, span) { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.ce-find { font-size: var(--fs-sm); padding: 0 8px 0 12px; gap: 8px; background: var(--canvas); }
+.ce-find kbd { background: var(--surface); font: inherit; font-size: var(--fs-xs); border: 1px solid var(--line); border-radius: 4px; padding-inline: 5px; margin-left: 20px; }
+.ce-drawer, .ce-search { border: 0; }
+.ce-drawer { margin: 0; height: 100dvh; max-height: 100dvh; width: min(304px,90vw); }
+.ce-drawer > div { justify-content: space-between; }
+.ce-drawer .ce-link { min-height: 46px; }
+.ce-search { width: min(480px, 94vw); max-height: 76dvh; color: var(--ink); border-radius: var(--radius); padding: 0 12px 12px; }
+.ce-search > div { position: sticky; top: 0; background: var(--surface); padding: 12px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.ce-search input { font: inherit; font-size: var(--fs-md); flex: 1; min-width: 0; border: 0; height: 40px; }
+.ce-search p { text-align: center; padding: 16px; color: var(--muted); }
+dialog::backdrop { background: rgb(14 28 55 / 45%); }
+dialog[open] { animation: tt-drop .18s ease-out; }
+body:has(dialog[open]) { overflow: hidden; }
 .cand-user { position: relative; display: flex; align-items: center; min-width: 0; }
 .cand-user-btn {
   display: inline-flex;
@@ -177,55 +81,26 @@
 .cand-user-menu a:hover { color: var(--nav-dd-title); background: var(--nav-dd-hover); }
 .cand-user-menu-logout { color: var(--danger); }
 .cand-user-menu-logout:hover { background: var(--danger-soft); }
-.cand-user-menu :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
-
-/* ---------- Màn vừa: thu khoảng cách trước khi chuyển sang ngăn kéo ---------- */
-@media (max-width: 1279px) {
-  .ce-nav { --nav-pad: 11px; }
-  .ce-nav-inner { gap: 16px; }
-  .ce-nav-menu > ul { gap: 0; }
-  .ce-nav--quan-tri .cand-user-info { display: none; }
-  .ce-nav--quan-tri .cand-user-btn { padding-right: 6px; }
+.ce-header .cand-user-btn { padding: 4px 6px; color: var(--ink); }
+.cand-user-menu { overflow-wrap: anywhere; max-height: calc(100dvh - var(--bar) - 12px); overflow-y: auto; }
+@media (max-width: 1100px) {
+  .admin-shell, .student-shell { padding-left: 0; --bar: 60px; }
+  .ce-side, .ce-collapse { display: none; }
+  .ce-open { display: flex; }
+  .ce-header { gap: 10px; padding-inline: 12px; }
+  .ce-tool, .ce-find { border: 0; min-width: 44px; min-height: 44px; }
 }
-
-/* ---------- Chế độ thu gọn: hamburger + ngăn kéo ---------- */
-.ce-nav--gon { --nav-h: 56px; }
-.ce-nav--gon .ce-nav-inner { padding: 0 var(--nav-gutter, 16px); }
-.ce-nav--gon .ce-nav-logo { width: 30px; height: 30px; }
-.ce-nav--gon .ce-nav-actions { margin-left: auto; gap: 4px; }
-.ce-nav--gon .ce-nav-toggle { display: grid; }
-.ce-nav--gon .cand-user-info { display: none; }
-.ce-nav--gon .cand-user-btn { gap: 6px; padding-right: 6px; }
-
-.ce-nav--gon .ce-nav-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  z-index: 40;
-  display: none;
-  max-height: calc(100dvh - var(--nav-h));
-  overflow-y: auto;
-  padding: 4px 16px 16px;
-  border-top: 1px solid var(--nav-dd-border);
-  border-bottom: 1px solid var(--nav-dd-border);
-  background: #FFFFFF;
-  /* Ngăn kéo nền trắng: chữ dùng bảng màu của menu thả xuống. */
-  --nav-ink: var(--nav-dd-ink);
-  --nav-ink-strong: var(--nav-dd-title);
-  --nav-focus: var(--nav-dd-title);
-  box-shadow: 0 16px 32px rgba(32,43,60,.12);
-  overscroll-behavior: contain;
+@media (max-width: 840px) {
+  .ce-find span, .ce-find kbd, .ce-trail span, .ce-trail svg { display: none; }
+  .ce-find { padding: 0; background: transparent; }
 }
-.ce-nav--gon.ce-nav--mo .ce-nav-menu { display: block; animation: tt-drop 200ms var(--ease-out) both; }
-.ce-nav--gon .ce-nav-menu > ul { flex-direction: column; justify-content: flex-start; gap: 0; max-width: 1200px; height: auto; margin: 0 auto; }
-.ce-nav--gon .ce-nav-item { display: block; }
-.ce-nav--gon .ce-nav-item + .ce-nav-item { border-top: 1px solid var(--nav-dd-border); }
-.ce-nav--gon .ce-nav-menu > ul > li > a.ce-nav-link { min-height: 48px; margin: 6px 0; padding: 0 12px; border-radius: 6px; }
-.ce-nav--gon .ce-nav-link::after { display: none; }
-.ce-nav--gon .ce-nav-link.active { background: var(--nav-dd-hover); }
-.ce-nav--gon .ce-nav-group > .ce-nav-link { display: none; }
-.ce-nav--gon .ce-nav-group-title { display: block; margin: 0; padding: 14px 12px 6px; border: 0; }
-.ce-nav--gon .ce-nav-dropdown { position: static; display: grid; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; opacity: 1; visibility: visible; pointer-events: auto; transform: none; transition: none; }
-.ce-nav--gon .ce-nav-dropdown a { min-height: 44px; }
-.ce-nav--gon .ce-nav-backdrop { position: fixed; inset: var(--nav-h) 0 0; z-index: 1; display: block; background: rgba(15,23,42,.28); animation: tt-fade 200ms ease both; }
+@media (max-width: 600px) {
+  .ce-header { gap: 4px; padding-inline: 8px; }
+  .cand-user-info, .cand-caret { display: none; }
+  .ce-header .cand-user-btn { padding: 5px; }
+  .ce-trail { margin-left: 4px; }
+}
+@media (max-height: 790px) and (min-width: 1101px) {
+  .ce-group h2 { margin-top: 14px; }
+  .ce-link { min-height: 38px; padding-block: 8px; }
+}

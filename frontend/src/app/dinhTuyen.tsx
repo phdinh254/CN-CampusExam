@@ -1,31 +1,36 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
-import TongQuanQuanTri from "../features/quan-tri/TongQuanQuanTri";
-import TrangKyThi from "../features/ky-thi/TrangKyThi";
-import TrangGanDeThiSinh from "../features/ky-thi/TrangGanDeThiSinh";
-import TrangTheoDoiThi from "../features/ky-thi/TrangTheoDoiThi";
-import TrangNganHangCauHoi from "../features/ngan-hang-cau-hoi/TrangNganHangCauHoi";
-import TrangQuanLyThiSinh from "../features/thi-sinh/TrangQuanLyThiSinh";
-import TrangNhapThiSinh from "../features/thi-sinh/TrangNhapThiSinh";
-import TrangKetQuaHocTap from "../features/ket-qua-hoc-tap/TrangKetQuaHocTap";
-import TrangNhapCauHoi from "../features/ngan-hang-cau-hoi/TrangNhapCauHoi";
-import TrangMaTranDe from "../features/ma-tran-de/TrangMaTranDe";
-import TrangSoanMaTran from "../features/ma-tran-de/TrangSoanMaTran";
-import TrangSinhDe from "../features/de-thi/TrangSinhDe";
-import TrangDanhSachDe from "../features/de-thi/TrangDanhSachDe";
-import TrangXemDe from "../features/de-thi/TrangXemDe";
-import TrangBaoCaoKetQua from "../features/bao-cao/TrangBaoCaoKetQua";
-import TrangDoiMatKhau from "../features/xac-thuc/TrangDoiMatKhau";
 import TrangDangNhap from "../features/xac-thuc/TrangDangNhap";
 import YeuCauVaiTro, { ChuyenVeTrangChu } from "../features/xac-thuc/YeuCauVaiTro";
-import TrangLamBai from "../features/phong-thi/TrangLamBai";
-import TrangTaiKhoan from "../features/cong-thi-sinh/TrangTaiKhoan";
-import { TrangChiTietKyThi, TrangKetQuaThi, TrangLichSuThi, TrangVaoThi } from "../features/cong-thi-sinh/TrangThiTrucTuyen";
-import TongQuanThiSinh from "../features/cong-thi-sinh/TongQuanThiSinh";
 import BoCucQuanTri from "../layouts/BoCucQuanTri";
 import BoCucPhongThi from "../layouts/BoCucPhongThi";
 import BoCucThiSinh from "../layouts/BoCucThiSinh";
 import { useTaiKhoan } from "../features/xac-thuc/NhaCungCapXacThuc";
+
+const TongQuanQuanTri = lazy(() => import("../features/quan-tri/TongQuanQuanTri"));
+const TrangKyThi = lazy(() => import("../features/ky-thi/TrangKyThi"));
+const TrangGanDeThiSinh = lazy(() => import("../features/ky-thi/TrangGanDeThiSinh"));
+const TrangTheoDoiThi = lazy(() => import("../features/ky-thi/TrangTheoDoiThi"));
+const TrangNganHangCauHoi = lazy(() => import("../features/ngan-hang-cau-hoi/TrangNganHangCauHoi"));
+const TrangQuanLyThiSinh = lazy(() => import("../features/thi-sinh/TrangQuanLyThiSinh"));
+const TrangNhapThiSinh = lazy(() => import("../features/thi-sinh/TrangNhapThiSinh"));
+const TrangKetQuaHocTap = lazy(() => import("../features/ket-qua-hoc-tap/TrangKetQuaHocTap"));
+const TrangNhapCauHoi = lazy(() => import("../features/ngan-hang-cau-hoi/TrangNhapCauHoi"));
+const TrangMaTranDe = lazy(() => import("../features/ma-tran-de/TrangMaTranDe"));
+const TrangSoanMaTran = lazy(() => import("../features/ma-tran-de/TrangSoanMaTran"));
+const TrangSinhDe = lazy(() => import("../features/de-thi/TrangSinhDe"));
+const TrangDanhSachDe = lazy(() => import("../features/de-thi/TrangDanhSachDe"));
+const TrangXemDe = lazy(() => import("../features/de-thi/TrangXemDe"));
+const TrangBaoCaoKetQua = lazy(() => import("../features/bao-cao/TrangBaoCaoKetQua"));
+const TrangDoiMatKhau = lazy(() => import("../features/xac-thuc/TrangDoiMatKhau"));
+const TrangLamBai = lazy(() => import("../features/phong-thi/TrangLamBai"));
+const TrangTaiKhoan = lazy(() => import("../features/cong-thi-sinh/TrangTaiKhoan"));
+const TongQuanThiSinh = lazy(() => import("../features/cong-thi-sinh/TongQuanThiSinh"));
+const TrangChiTietKyThi = lazy(() => import("../features/cong-thi-sinh/TrangThiTrucTuyen").then((m) => ({ default: m.TrangChiTietKyThi })));
+const TrangKetQuaThi = lazy(() => import("../features/cong-thi-sinh/TrangThiTrucTuyen").then((m) => ({ default: m.TrangKetQuaThi })));
+const TrangLichSuThi = lazy(() => import("../features/cong-thi-sinh/TrangThiTrucTuyen").then((m) => ({ default: m.TrangLichSuThi })));
+const TrangVaoThi = lazy(() => import("../features/cong-thi-sinh/TrangThiTrucTuyen").then((m) => ({ default: m.TrangVaoThi })));
 
 /** Trang dùng chung cho hai vai trò (đổi mật khẩu) nằm trong khung giao diện của vai trò đang đăng nhập. */
 function BoCucTheoVaiTro() {

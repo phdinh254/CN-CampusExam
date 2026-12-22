@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useEffect, useState } from "react";
 
 import { BieuTuong } from "../../components/BieuTuong";
@@ -97,7 +98,7 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
-      <section aria-labelledby="pick-students-title" aria-modal="true" className="form-dialog pick-students-dialog" role="dialog">
+      <section aria-labelledby="pick-students-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog pick-students-dialog" role="dialog">
         <header>
           <div><div><h3 id="pick-students-title">Thêm thí sinh vào kỳ thi</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
@@ -105,7 +106,7 @@ export function HopThoaiChonThiSinh({ maKT, daCo, onDong, onDaThem }: Props) {
         <div className="dialog-body">
           {loiLuu && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loiLuu}</span></div>}
           <div className="table-toolbar pick-toolbar">
-            <div className="search-box"><BieuTuong name="search" size={18} /><input aria-label="Tìm thí sinh" autoFocus onChange={(event) => setTuKhoaNhap(event.target.value)} placeholder="Tìm mã số hoặc họ tên" value={tuKhoaNhap} /></div>
+            <div className="search-box"><BieuTuong name="search" size={18} /><input aria-label="Tìm thí sinh" data-focus="" onChange={(event) => setTuKhoaNhap(event.target.value)} placeholder="Tìm mã số hoặc họ tên" value={tuKhoaNhap} /></div>
             {boLoc.ca.length > 0 && (
               <select aria-label="Lọc ca" onChange={(event) => { setCa(event.target.value); setTrang(1); }} value={ca}>
                 <option value="">Tất cả ca</option>

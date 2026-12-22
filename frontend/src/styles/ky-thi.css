@@ -19,7 +19,7 @@
 .assign-summary-main { padding: 14px 20px 12px; }
 /* Tên kỳ thi và trạng thái chung một dòng; tên dài thì cắt bằng dấu "…". */
 .assign-summary-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.assign-summary-main h3 { min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font-size: var(--fs-section-title); text-overflow: ellipsis; white-space: nowrap; }
+.assign-summary-main h2 { min-width: 0; margin: 0; overflow: hidden; color: var(--ink); font-size: var(--fs-section-title); text-overflow: ellipsis; white-space: nowrap; }
 .assign-summary-title .exam-status { flex: none; }
 .assign-summary-main p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-body); }
 
@@ -86,7 +86,7 @@
 
 /* Theo dõi thi. */
 .monitor-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; }
-.monitor-head-main h3 { margin: 8px 0 2px; color: var(--ink); font-size: var(--fs-section-title); }
+.monitor-head-main h2 { margin: 8px 0 2px; color: var(--ink); font-size: var(--fs-section-title); }
 .monitor-head-main p { margin: 0; color: var(--muted); font-size: var(--fs-body); }
 .monitor-clock { display: grid; justify-items: end; gap: 2px; padding: 10px 16px; border-radius: 8px; background: var(--primary-soft); }
 .monitor-clock span { color: var(--muted); font-size: var(--fs-caption); font-weight: 700; letter-spacing: .04em; }

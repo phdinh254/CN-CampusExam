@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import { MenuTaiKhoan } from "../components/MenuTaiKhoan";
@@ -21,6 +22,7 @@ const menuThiSinh: PhanTuDieuHuong[] = [
       { nhan: "Lịch sử thi", to: "/thi-sinh/thi/lich-su" },
     ],
   },
+  { nhan: "Tài khoản cá nhân", to: "/thi-sinh/tai-khoan" },
 ];
 
 export default function BoCucThiSinh() {
@@ -48,7 +50,7 @@ export default function BoCucThiSinh() {
         )}
         trangChu="/thi-sinh"
       />
-      <main className="student-content"><Outlet /></main>
+      <main className="student-content" id="noi-dung" tabIndex={-1}><Suspense fallback={<div className="ce-loading" role="status">Đang tải…</div>}><Outlet /></Suspense></main>
     </div>
   );
 }

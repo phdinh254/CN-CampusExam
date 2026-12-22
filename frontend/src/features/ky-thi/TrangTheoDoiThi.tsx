@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -49,7 +50,7 @@ function HopThoaiCongGio({ thiSinh, onDong, onXacNhan }: { thiSinh: ThiSinhGiamS
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
-      <section aria-labelledby="extra-time-title" aria-modal="true" className="form-dialog" role="dialog">
+      <section aria-labelledby="extra-time-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog" role="dialog">
         <header>
           <div><span className="dialog-icon"><BieuTuong name="clock" size={20} /></span><div><h3 id="extra-time-title">Cộng giờ — {thiSinh.hoTen}</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
@@ -57,7 +58,7 @@ function HopThoaiCongGio({ thiSinh, onDong, onXacNhan }: { thiSinh: ThiSinhGiamS
         <form noValidate onSubmit={handleSubmit}>
           <div className="dialog-body">
             {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
-            <label className="dialog-field full"><span>Số phút cộng thêm <em>*</em></span><input autoFocus max={120} min={1} onChange={(event) => setSoPhut(Math.trunc(Number(event.target.value)) || 0)} type="number" value={soPhut} />{thiSinh.phutCongThem > 0 && <small className="field-help">Đã cộng {thiSinh.phutCongThem} phút.</small>}</label>
+            <label className="dialog-field full"><span>Số phút cộng thêm <em>*</em></span><input data-focus="" max={120} min={1} onChange={(event) => setSoPhut(Math.trunc(Number(event.target.value)) || 0)} type="number" value={soPhut} />{thiSinh.phutCongThem > 0 && <small className="field-help">Đã cộng {thiSinh.phutCongThem} phút.</small>}</label>
             <label className="dialog-field full"><span>Lý do <em>*</em></span><textarea maxLength={500} onChange={(event) => setLyDo(event.target.value)} placeholder="Ví dụ: Máy treo, phải khởi động lại" rows={3} value={lyDo} /></label>
           </div>
           <footer>
@@ -97,7 +98,7 @@ function HopThoaiThuBai({ thiSinh, tongSoCau, onDong, onXacNhan }: { thiSinh: Th
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
-      <section aria-labelledby="collect-title" aria-modal="true" className="form-dialog" role="dialog">
+      <section aria-labelledby="collect-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog" role="dialog">
         <header>
           <div><span className="dialog-icon danger"><BieuTuong name="lock" size={20} /></span><div><h3 id="collect-title">Thu bài — {thiSinh.hoTen}</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
@@ -106,7 +107,7 @@ function HopThoaiThuBai({ thiSinh, tongSoCau, onDong, onXacNhan }: { thiSinh: Th
           <div className="dialog-body">
             {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
             <p className="dialog-note">Bài của {thiSinh.msts} (đã làm {thiSinh.soCauDaLam}/{tongSoCau} câu) sẽ được chấm ngay với các câu đã lưu. Thí sinh không làm tiếp được và không thể hoàn tác.</p>
-            <label className="dialog-field full"><span>Lý do <em>*</em></span><textarea autoFocus maxLength={500} onChange={(event) => setLyDo(event.target.value)} placeholder="Ví dụ: Sử dụng tài liệu trong giờ thi" rows={3} value={lyDo} /></label>
+            <label className="dialog-field full"><span>Lý do <em>*</em></span><textarea data-focus="" maxLength={500} onChange={(event) => setLyDo(event.target.value)} placeholder="Ví dụ: Sử dụng tài liệu trong giờ thi" rows={3} value={lyDo} /></label>
           </div>
           <footer>
             <button className="button button-secondary" disabled={dangLuu} onClick={onDong} type="button">Hủy</button>
@@ -204,7 +205,7 @@ export default function TrangTheoDoiThi() {
     <div className="page-stack monitor-page">
       <section className="page-heading-row">
         <div>
-          <h2>Theo dõi thi</h2>
+          <h1>Theo dõi thi</h1>
         </div>
         <div className="heading-actions">
           <select aria-label="Chọn kỳ thi" className="assign-exam-select" onChange={(event) => setParams(event.target.value ? { maKT: event.target.value } : {})} value={maKT ?? ""}>
@@ -239,7 +240,7 @@ export default function TrangTheoDoiThi() {
           <section className="panel monitor-head">
             <div className="monitor-head-main">
               <span className={`exam-status ${mauTrangThaiKyThi[giamSat.trangThai]}`}>{nhanTrangThaiKyThi[giamSat.trangThai]}</span>
-              <h3>{giamSat.tenKT}</h3>
+              <h2>{giamSat.tenKT}</h2>
               <p>{giamSat.monThi} · {khungGio(giamSat.tgBatDau, Math.round((ketThuc - batDau) / 60_000))} · vào thi muộn nhất {dinhDangGio.format(new Date(giamSat.dongCongLuc))} · {giamSat.tongSoCau} câu</p>
             </div>
             {dongHo && (

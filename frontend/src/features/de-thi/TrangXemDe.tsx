@@ -62,7 +62,7 @@ export default function TrangXemDe() {
       <section className="page-heading-row">
         <div>
           <Link className="back-link" to="/quan-tri/de-thi"><BieuTuong name="arrow-left" size={15} /> Danh sách đề thi</Link>
-          <h2>Đề {deGoc.maDeGocHienThi}</h2>
+          <h1>Đề {deGoc.maDeGocHienThi}</h1>
           <p>Ma trận {deGoc.tenMT} · {deGoc.tongSoCau} câu · {deGoc.deCon.length} đề con · sinh ngày {dinhDangNgay(deGoc.ngayTao)}{deGoc.daGanKyThi && " · đã gắn kỳ thi"}</p>
         </div>
       </section>
@@ -84,6 +84,7 @@ export default function TrangXemDe() {
                 <ul className="paper-options">
                   {(["A", "B", "C", "D"] as DapAn[]).map((nhan) => (
                     <li className={cau.dapAnDung === nhan ? "correct" : undefined} key={nhan}>
+                      {cau.dapAnDung === nhan && <BieuTuong name="check" aria-label="Đáp án đúng" size={16} />}
                       <b>{nhan}.</b> <NoiDungCoHinh hinhAnh={cau.hinhAnh} noiDung={cau[`phuongAn${nhan}`]} viTri={VI_TRI_PHUONG_AN[nhan]} />
                     </li>
                   ))}

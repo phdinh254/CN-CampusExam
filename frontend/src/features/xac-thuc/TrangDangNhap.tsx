@@ -1,10 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 
+import { LogoCampusExam } from "../../components/LogoCampusExam";
 import { BieuTuong } from "../../components/BieuTuong";
 import { useXacThuc } from "./NhaCungCapXacThuc";
 import { duongDanSauDangNhap, thongBaoLoiDangNhap } from "./tienIchXacThuc";
 import { ManHinhCho } from "./YeuCauVaiTro";
+
+const nam = new Date().getFullYear();
 
 type CheDo = "admin" | "candidate";
 
@@ -27,7 +30,9 @@ export default function TrangDangNhap() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!tenDN.trim() || !matKhau) {
-      setLoi("Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
+      const thieuTen = !tenDN.trim();
+      setLoi(thieuTen ? (laThiSinh ? "Hãy nhập mã số thí sinh." : "Hãy nhập tên đăng nhập.") : "Hãy nhập mật khẩu.");
+      document.getElementById(thieuTen ? "username" : "password")?.focus();
       return;
     }
 
@@ -48,22 +53,26 @@ export default function TrangDangNhap() {
 
   return (
     <main className="login-photo-page">
-      <div className="login-photo-shade" aria-hidden="true" />
+      <div className="login-campus" aria-hidden="true">
+        <div className="login-caption"><span />Cổng thi trực tuyến</div>
+      </div>
 
       <section className="photo-login-panel">
+        <div className="ce-brand"><LogoCampusExam size={38} /><strong>Campus<span>Exam</span></strong></div>
         <div className="photo-login-card">
           <div className="photo-login-heading">
-            <h2>Đăng nhập</h2>
+            <h1>Đăng nhập</h1>
+            <p>Sử dụng tài khoản do nhà trường cấp.</p>
           </div>
 
           {/* Chỉ đổi gợi ý nhập liệu; vai trò thật do máy chủ trả về. */}
           <div className="login-role-tabs" role="group" aria-label="Chọn vai trò đăng nhập">
-            <button aria-pressed={!laThiSinh} className={!laThiSinh ? "active" : ""} onClick={() => setCheDo("admin")} type="button"><BieuTuong name="dashboard" size={16} /> Quản trị viên</button>
-            <button aria-pressed={laThiSinh} className={laThiSinh ? "active" : ""} onClick={() => setCheDo("candidate")} type="button"><BieuTuong name="users" size={16} /> Thí sinh</button>
+            <button aria-pressed={!laThiSinh} className={!laThiSinh ? "active" : ""} onClick={() => { setCheDo("admin"); setLoi(null); }} type="button"><BieuTuong name="dashboard" size={16} /> Quản trị viên</button>
+            <button aria-pressed={laThiSinh} className={laThiSinh ? "active" : ""} onClick={() => { setCheDo("candidate"); setLoi(null); }} type="button"><BieuTuong name="users" size={16} /> Thí sinh</button>
           </div>
 
           <form noValidate onSubmit={handleSubmit}>
-            {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
+            {loi && <div id="login-error" className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
 
             <label className="photo-field-label" htmlFor="username">{laThiSinh ? "Mã số thí sinh" : "Tên đăng nhập"}</label>
             <div className="photo-input">
@@ -72,7 +81,11 @@ export default function TrangDangNhap() {
                 autoCapitalize="none"
                 autoComplete="username"
                 id="username"
-                onChange={(event) => setTenDN(event.target.value)}
+                required
+                name="username"
+                aria-invalid={!!loi && !tenDN.trim()}
+                aria-describedby={loi ? "login-error" : undefined}
+                onChange={(event) => { setTenDN(event.target.value); setLoi(null); }}
                 placeholder={laThiSinh ? "Nhập mã số thí sinh" : "Nhập tên đăng nhập"}
                 spellCheck={false}
                 value={tenDN}
@@ -82,18 +95,18 @@ export default function TrangDangNhap() {
             <label className="photo-field-label" htmlFor="password">Mật khẩu</label>
             <div className="photo-input">
               <BieuTuong name="lock" size={18} />
-              <input autoComplete="current-password" id="password" onChange={(event) => setMatKhau(event.target.value)} placeholder="Nhập mật khẩu" type={showPassword ? "text" : "password"} value={matKhau} />
+              <input autoComplete="current-password" id="password" required name="password" aria-invalid={!!loi && !!tenDN.trim()} aria-describedby={loi ? "login-error" : undefined} onChange={(event) => { setMatKhau(event.target.value); setLoi(null); }} placeholder="Nhập mật khẩu" type={showPassword ? "text" : "password"} value={matKhau} />
               <button aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword((value) => !value)} title={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} type="button"><BieuTuong name={showPassword ? "eye-off" : "eye"} size={19} /></button>
             </div>
 
             <button className="button button-primary photo-login-submit" disabled={dangGui} type="submit">
-              {dangGui ? <><span className="button-spinner" /> Đang đăng nhập…</> : "Đăng nhập"}
+              {dangGui ? <><span className="button-spinner" /> Đang đăng nhập…</> : <>Đăng nhập <BieuTuong name="arrow-right" size={18} /></>}
             </button>
           </form>
 
           <p className="photo-login-help"><BieuTuong name="lock" size={13} /> Quên mật khẩu? Liên hệ quản trị viên.</p>
         </div>
-        <p className="photo-footer">© 2026 CampusExam</p>
+        <p className="photo-footer">© {nam} CampusExam</p>
       </section>
     </main>
   );

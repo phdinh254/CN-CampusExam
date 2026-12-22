@@ -53,3 +53,43 @@
 .dmk-input button, .photo-input button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; color: var(--muted); }
 .dmk-input button:hover, .photo-input button:hover { color: var(--primary); }
 .dmk-input button[aria-pressed="true"] { color: var(--primary); }
+
+.login-photo-page { display: grid; grid-template-columns: 1fr 1fr; min-height: 100svh; background: var(--surface); }
+.login-campus {
+  display: flex; align-items: end; padding: clamp(32px, 5vw, 84px);
+  background: linear-gradient(0deg, rgb(8 28 63 / 87%), transparent 50%),
+    url("/images/login-campus-exam.webp") 22% center / cover no-repeat var(--navy);
+}
+.login-caption { display: flex; align-items: center; gap: 16px; color: white; font-size: clamp(22px, 2.3vw, 42px); font-weight: 600; letter-spacing: -.03em; }
+.login-caption span { width: 4px; height: 1.1em; background: #FBBF24; }
+.photo-login-panel {
+  width: min(420px, 86%); margin: 0 auto; min-width: 0; padding: 40px 0 28px;
+  display: grid; grid-template-rows: auto 1fr auto; align-items: center; gap: 44px;
+}
+.photo-login-panel .ce-brand { height: auto; font-size: var(--fs-2xl); padding: 0; }
+.photo-login-heading h1 { font-size: var(--fs-4xl); letter-spacing: -.04em; margin: 0; }
+.photo-login-heading p { margin: 8px 0 28px; color: var(--muted); font-size: var(--fs-md); }
+.login-role-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px; background: #EFF2F8; border-radius: 10px; margin-bottom: 24px; }
+.login-role-tabs button, .photo-login-help { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); }
+.login-role-tabs button { background: transparent; border: none; min-height: 42px; border-radius: 7px; cursor: pointer; font-weight: 600; transition: color .16s, background .16s; }
+.login-role-tabs button:hover { color: var(--primary); }
+.login-role-tabs .active { color: var(--primary-hover); background: white; box-shadow: 0 1px 4px #172B5024; }
+.photo-field-label { display: block; margin-bottom: 8px; font-weight: 600; }
+.photo-input { display: flex; align-items: center; gap: 12px; padding: 0 12px; min-height: 50px; margin-bottom: 20px; border: 1px solid var(--control); color: var(--muted); border-radius: var(--radius-control); }
+.photo-input input { min-width: 0; flex: 1; padding: 0; height: 46px; font-size: var(--fs-md); border: 0; outline: none; color: var(--ink); }
+.photo-input:focus-within { border-color: var(--primary); box-shadow: var(--focus-ring); }
+.photo-input:has([aria-invalid="true"]) { border-color: var(--danger); }
+.photo-input button { margin-right: -8px; background: none; border: 0; cursor: pointer; }
+.photo-login-submit { width: 100%; min-height: 50px; margin-top: 8px; font-size: var(--fs-md); }
+.photo-login-help { margin: 24px 0 0; font-size: var(--fs-sm); }
+.photo-footer { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.dmk-card, .dmk-field, .dmk-input { min-width: 0; }
+@media (max-width: 860px) {
+  .login-photo-page { display: flex; }
+  .login-campus { display: none; }
+  .photo-login-panel { width: min(420px, 90%); padding-block: 28px; }
+}
+@media (max-width: 370px) {
+  .login-role-tabs button { font-size: var(--fs-sm); gap: 4px; }
+  .photo-login-help { font-size: var(--fs-xs); }
+}

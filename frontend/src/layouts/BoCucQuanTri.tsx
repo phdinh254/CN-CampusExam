@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import { MenuTaiKhoan } from "../components/MenuTaiKhoan";
@@ -62,7 +63,7 @@ export default function BoCucQuanTri() {
         )}
         trangChu="/quan-tri"
       />
-      <main className="admin-content"><Outlet /></main>
+      <main className="admin-content" id="noi-dung" tabIndex={-1}><Suspense fallback={<div className="ce-loading" role="status">Đang tải…</div>}><Outlet /></Suspense></main>
     </div>
   );
 }

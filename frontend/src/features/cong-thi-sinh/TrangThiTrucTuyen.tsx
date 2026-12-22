@@ -95,12 +95,21 @@ function demNguocNgan(ms: number) {
 
 /** Danh sách kỳ thi được phân công (sắp thi, đang mở phòng hoặc đang làm). */
 export function TrangVaoThi() {
+  return (
+    <div className="student-dashboard">
+      <DauTrang tieuDe="Tham gia thi" />
+      <LichThi />
+    </div>
+  );
+}
+
+export function LichThi({ rutGon = false }: { rutGon?: boolean }) {
   const [data, setData] = useState<DanhSachKyThiCuaToi | null>(null);
   const [loi, setLoi] = useState<string | null>(null);
 
   useEffect(() => {
     const huy = new AbortController();
-    const tai = () => toiApi.kyThi(huy.signal).then(setData).catch((error: unknown) => {
+    const tai = () => toiApi.kyThi(huy.signal).then((ds) => { setData(ds); setLoi(null); }).catch((error: unknown) => {
       if (!(error instanceof DOMException && error.name === "AbortError")) setLoi(error instanceof Error ? error.message : "Không tải được lịch thi.");
     });
     void tai();
@@ -110,21 +119,26 @@ export function TrangVaoThi() {
   }, []);
 
   const kyThi = (data?.duLieu ?? []).filter(conHieuLuc);
+  const uuTien = (kt: KyThiCuaToiApi) => kt.trangThaiBaiLam === "dang_lam" ? 0 : kt.duocVaoThi ? 1 : 2;
+  kyThi.sort((a, b) => uuTien(a) - uuTien(b) || a.tgBatDau.localeCompare(b.tgBatDau));
 
   return (
-    <div className="student-dashboard">
-      <DauTrang tieuDe="Tham gia thi" />
-      <section className="panel">
-        <div className="panel-heading"><div><h3>Lịch thi</h3></div></div>
-        {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
-        <ul className="cand-exam-list">
-          {kyThi.map((kt) => {
+    <section className="panel ce-schedule">
+      <div className="panel-heading">
+        <h2>Lịch thi</h2>
+        {rutGon && <Link to="/thi-sinh/thi/tham-gia">Xem tất cả <BieuTuong name="arrow-right" size={16} /></Link>}
+      </div>
+      {loi && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loi}</span></div>}
+      <ul className="cand-exam-list">
+          {kyThi.slice(0, rutGon ? 2 : undefined).map((kt) => {
             const batDau = new Date(kt.tgBatDau);
             return (
-              <li key={kt.maKT}>
+              <li key={kt.maKT} className={kt.duocVaoThi ? "ce-available" : undefined}>
+                <div className="ce-day" aria-hidden="true"><strong>{batDau.getDate()}</strong>Tháng {batDau.getMonth() + 1}</div>
                 <div className="cand-schedule-copy">
                   <strong>{kt.tenKT}</strong>
-                  <span>{dinhDangNgayThang.format(batDau)} · {gioThiThat(kt)} · {kt.thoiLuong} phút · {kt.soCau} câu · {soMayThat(kt)}</span>
+                  <span><b>{gioThiThat(kt)}</b> · {dinhDangNgayThang.format(batDau)} · {kt.monThi}</span>
+                  <span>{kt.thoiLuong} phút · {kt.soCau} câu · {soMayThat(kt)}</span>
                 </div>
                 <TrangThaiBai kt={kt} />
                 <Link className={kt.duocVaoThi ? "button button-primary" : "row-link"} to={`/thi-sinh/thi/${kt.maKT}`}>
@@ -135,9 +149,8 @@ export function TrangVaoThi() {
           })}
           {data && kyThi.length === 0 && <li className="cand-empty">Bạn chưa có kỳ thi nào sắp diễn ra.</li>}
           {!data && !loi && <li className="cand-empty">Đang tải lịch thi…</li>}
-        </ul>
-      </section>
-    </div>
+      </ul>
+    </section>
   );
 }
 
@@ -252,10 +265,10 @@ export function TrangChiTietKyThi() {
       </section>
 
       <section className="panel">
-        <div className="panel-heading"><div><h3>Trạng thái bài thi</h3></div></div>
+        <div className="panel-heading"><div><h2>Trạng thái bài thi</h2></div></div>
         <table className="cand-status-table">
           <tbody>
-            <tr><th scope="row">Trạng thái</th><td><TrangThaiBai kt={kt} /></td></tr>
+            <tr><th scope="row">Trạng thái</th><td data-nhan="Trạng thái"><TrangThaiBai kt={kt} /></td></tr>
             <tr><th scope="row">Giờ thi</th><td>{gioThiThat(kt)} · {kt.thoiLuong} phút · {kt.soCau} câu</td></tr>
             <tr><th scope="row">Thời gian</th><td className={thoiGian.sapHet ? "cand-sap-het" : undefined}>{thoiGian.chu}</td></tr>
             <tr><th scope="row">Số máy</th><td>{soMayThat(kt)}</td></tr>
@@ -268,14 +281,14 @@ export function TrangChiTietKyThi() {
       <div className="cand-detail-layout">
         <div className="cand-detail-col">
           <section className="panel">
-            <div className="panel-heading"><div><h3>Thông tin thí sinh</h3></div></div>
+            <div className="panel-heading"><div><h2>Thông tin thí sinh</h2></div></div>
             <dl className="cand-facts">{thongTinThiSinh.map(([nhan, giaTri]) => <div key={nhan}><dt>{nhan}</dt><dd>{giaTri}</dd></div>)}</dl>
           </section>
         </div>
 
         <div className="cand-detail-col">
           <section className="panel cand-rules-panel">
-            <div className="panel-heading"><div><h3>Quy định thi</h3></div></div>
+            <div className="panel-heading"><div><h2>Quy định thi</h2></div></div>
             <ol className="cand-rules">{QUY_DINH_THI.map((quyDinh) => <li key={quyDinh}>{quyDinh}</li>)}</ol>
           </section>
           <section className="cand-action-bar">
@@ -329,16 +342,16 @@ export function TrangKetQuaThi() {
     <div className="student-dashboard">
       <DauTrang tieuDe="Kết quả thi" />
       <section className="panel table-panel">
-        <div className="panel-heading"><div><h3>Điểm thi</h3></div></div>
+        <div className="panel-heading"><div><h2>Điểm thi</h2><p>Chỉ hiển thị điểm đã được công bố.</p></div></div>
         <div className="table-scroll">
-          <table className="data-table">
+          <table className="data-table ce-results">
             <thead><tr><th>KỲ THI</th><th>NGÀY THI</th><th>ĐIỂM</th></tr></thead>
             <tbody>
               {coDiem?.map((kt) => (
                 <tr key={kt.maKT}>
-                  <td><strong>{kt.tenKT}</strong></td>
-                  <td>{ngayThiNgan(kt.tgBatDau)}</td>
-                  <td><strong className="cand-score">{diemThi(kt.diem!)}</strong></td>
+                  <td><strong>{kt.tenKT}</strong><small>{kt.monThi}</small></td>
+                  <td data-nhan="Ngày thi">{ngayThiNgan(kt.tgBatDau)}</td>
+                  <td data-nhan="Điểm"><strong className="cand-score">{diemThi(kt.diem!)}</strong></td>
                 </tr>
               ))}
               <DongTrangThai ds={coDiem} loi={loi} soCot={3} trong="Chưa có kết quả thi nào." />
@@ -358,17 +371,17 @@ export function TrangLichSuThi() {
     <div className="student-dashboard">
       <DauTrang tieuDe="Lịch sử thi" />
       <section className="panel table-panel">
-        <div className="panel-heading"><div><h3>Lượt thi đã hoàn thành</h3></div></div>
+        <div className="panel-heading"><div><h2>Lượt thi đã hoàn thành</h2></div></div>
         <div className="table-scroll">
-          <table className="data-table">
-            <thead><tr><th>KỲ THI</th><th>NGÀY THI</th><th>TRẠNG THÁI BÀI</th><th>ĐIỂM</th><th aria-label="Thao tác" /></tr></thead>
+          <table className="data-table ce-results">
+            <thead><tr><th>KỲ THI</th><th>NGÀY THI</th><th>TRẠNG THÁI BÀI</th><th>ĐIỂM</th><th>Thao tác</th></tr></thead>
             <tbody>
               {ds?.map((kt) => (
                 <tr key={kt.maKT}>
-                  <td><strong>{kt.tenKT}</strong></td>
-                  <td>{ngayThiNgan(kt.tgBatDau)}</td>
-                  <td><TrangThaiBai kt={kt} /></td>
-                  <td>
+                  <td><strong>{kt.tenKT}</strong><small>{kt.monThi}</small></td>
+                  <td data-nhan="Ngày thi">{ngayThiNgan(kt.tgBatDau)}</td>
+                  <td data-nhan="Trạng thái"><TrangThaiBai kt={kt} /></td>
+                  <td data-nhan="Điểm">
                     {kt.diem !== null
                       ? <strong className="cand-score">{diemThi(kt.diem)}</strong>
                       : <span className="cand-muted">{kt.trangThaiBaiLam === "vang_thi" ? "—" : "Không hiển thị điểm"}</span>}

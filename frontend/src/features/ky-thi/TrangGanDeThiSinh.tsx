@@ -169,7 +169,7 @@ export default function TrangGanDeThiSinh() {
     <div className="page-stack assign-page">
       <section className="page-heading-row">
         <div>
-          <h2>Gán đề và thí sinh</h2>
+          <h1>Gán đề và thí sinh</h1>
         </div>
         <div className="heading-actions">
           <select aria-label="Chọn kỳ thi" className="assign-exam-select" onChange={(event) => { setThongBao(null); setParams(event.target.value ? { maKT: event.target.value } : {}); }} value={maKT ?? ""}>
@@ -204,7 +204,7 @@ export default function TrangGanDeThiSinh() {
           <section className="panel assign-summary">
             <div className="assign-summary-main">
               <div className="assign-summary-title">
-                <h3>{chiTiet.tenKT}</h3>
+                <h2>{chiTiet.tenKT}</h2>
                 <span className={`exam-status ${mauTrangThaiKyThi[chiTiet.trangThai]}`}>{nhanTrangThaiKyThi[chiTiet.trangThai]}</span>
               </div>
               <p>{chiTiet.monThi}</p>
@@ -220,7 +220,7 @@ export default function TrangGanDeThiSinh() {
 
           <div className="assign-grid">
             <section className="panel assign-step">
-              <header className="paper-panel-head"><h3>1. Đề gốc</h3></header>
+              <header className="paper-panel-head"><h2>1. Đề gốc</h2></header>
               {chiTiet.deGoc ? (
                 <div className="assign-paper">
                   <div className="assign-paper-code"><BieuTuong name="file" size={20} /><strong>{chiTiet.deGoc.maDeGocHienThi}</strong></div>
@@ -249,7 +249,7 @@ export default function TrangGanDeThiSinh() {
             </section>
 
             <section className="panel assign-step">
-              <header className="paper-panel-head"><h3>3. Phát hành</h3></header>
+              <header className="paper-panel-head"><h2>3. Phát hành</h2></header>
               {laNhap && kiemTra ? (
                 <>
                   <ul className="assign-checklist">
@@ -274,7 +274,7 @@ export default function TrangGanDeThiSinh() {
 
           <section className="panel table-panel">
             <div className="panel-heading assign-students-head">
-              <div><h3>2. Thí sinh ({dsThiSinh.length})</h3><p>{phanBoDe.length ? `Phân bổ đề con: ${phanBoDe.map(([de, so]) => `${de}: ${so}`).join(" · ")}` : "Chưa có thí sinh nào."}</p></div>
+              <div><h2>2. Thí sinh ({dsThiSinh.length})</h2><p>{phanBoDe.length ? `Phân bổ đề con: ${phanBoDe.map(([de, so]) => `${de}: ${so}`).join(" · ")}` : "Chưa có thí sinh nào."}</p></div>
               <div className="heading-actions">
                 <div className="search-box small"><BieuTuong name="search" size={17} /><input aria-label="Lọc thí sinh" onChange={(event) => setLocNhap(event.target.value)} placeholder="Lọc mã số, tên, lớp, số máy" value={locNhap} /></div>
                 <button className="button button-primary" disabled={!suaPhanCong || !chiTiet.deGoc} onClick={() => setMoChonThiSinh(true)} title={!chiTiet.deGoc ? "Gắn đề gốc trước" : undefined} type="button"><BieuTuong name="plus" size={16} /> Thêm thí sinh</button>

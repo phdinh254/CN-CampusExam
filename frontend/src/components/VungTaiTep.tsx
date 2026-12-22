@@ -61,6 +61,7 @@ export function VungTaiTep({ tep, accept, nhanNut, tieuDe, ghiChu, trangThai, ba
         }}
         ref={inputRef}
         tabIndex={-1}
+        aria-label="Chọn tệp để nhập dữ liệu"
         type="file"
       />
       {tep ? (

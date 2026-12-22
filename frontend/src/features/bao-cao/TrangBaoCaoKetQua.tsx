@@ -219,7 +219,7 @@ export default function TrangBaoCaoKetQua() {
   return (
     <div className="page-stack bc-page">
       <section className="page-heading-row">
-        <div><h2>Báo cáo kết quả</h2></div>
+        <div><h1>Báo cáo kết quả</h1></div>
         {dsKyThi && dsKyThi.length > 0 && (
           <div className="heading-actions">
             <select aria-label="Kỳ thi" className="bc-chon-ky-thi" onChange={(event) => chonKyThi(Number(event.target.value))} value={maKT ?? ""}>
@@ -283,14 +283,14 @@ export default function TrangBaoCaoKetQua() {
 
           <section className="tq-grid">
             <article className="panel tq-panel">
-              <header className="tq-panel-head"><h3>Phổ điểm</h3></header>
+              <header className="tq-panel-head"><h2>Phổ điểm</h2></header>
               {!thongKe && !loiThongKe && <div className="outcomes-loading" aria-label="Đang tải">{[1, 2].map((x) => <span key={x} />)}</div>}
               {thongKe && thongKe.chiSo.soDaThi === 0 && <TrangThaiTrong bieuTuong="activity" tieuDe="Chưa có bài nộp" />}
               {thongKe && thongKe.chiSo.soDaThi > 0 && <PhoDiem phoDiem={thongKe.phoDiem} />}
             </article>
 
             <article className="panel tq-panel">
-              <header className="tq-panel-head"><h3>Câu sai nhiều nhất</h3></header>
+              <header className="tq-panel-head"><h2>Câu sai nhiều nhất</h2></header>
               {!thongKe && !loiThongKe && <div className="outcomes-loading" aria-label="Đang tải">{[1, 2].map((x) => <span key={x} />)}</div>}
               {thongKe && thongKe.cauSaiNhieuNhat.length === 0 && (
                 <TrangThaiTrong bieuTuong="check" tieuDe={thongKe.chiSo.soDaThi === 0 ? "Chưa có bài nộp" : "Chưa có câu trả lời sai"} />
@@ -317,7 +317,7 @@ export default function TrangBaoCaoKetQua() {
 
           <section className="panel tq-panel">
             <header className="tq-panel-head">
-              <h3>Tỷ lệ trả lời đúng theo KQHT và mức độ</h3>
+              <h2>Tỷ lệ trả lời đúng theo KQHT và mức độ</h2>
               <span className="bc-chu-thich">Bỏ trống tính là sai</span>
             </header>
             {!thongKe && !loiThongKe && <div className="outcomes-loading" aria-label="Đang tải">{[1, 2].map((x) => <span key={x} />)}</div>}

@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -216,7 +217,7 @@ export default function TrangKetQuaHocTap() {
     <div className="page-stack outcomes-page">
       <section className="page-heading-row">
         <div>
-          <h2>Danh mục KQHT</h2>
+          <h1>Danh mục KQHT</h1>
         </div>
         <div className="heading-actions">
           <button className="button button-primary" disabled={nextOrder > 26} onClick={openCreateForm} type="button">
@@ -251,7 +252,7 @@ export default function TrangKetQuaHocTap() {
         ) : (
           <>
             <div className="table-scroll">
-              <table className="data-table outcomes-table">
+              <table className="data-table ce-records outcomes-table">
                 <thead><tr><th>KÝ HIỆU</th><th>KẾT QUẢ HỌC TẬP</th><th>QUY ƯỚC MÃ CÂU HỎI</th><th>THỨ TỰ</th><th>CÂU HỎI</th><th>TRẠNG THÁI</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {visibleItems.map((item) => (
@@ -259,10 +260,10 @@ export default function TrangKetQuaHocTap() {
                     <tr className="outcome-row" key={item.maKQHT} onClick={(event: MouseEvent<HTMLTableRowElement>) => { if (!(event.target as HTMLElement).closest("button, a")) navigate(duongDanCauHoi(item.maKQHT)); }}>
                       <td><span className="outcome-letter">{item.kyHieu}</span></td>
                       <td><div className="outcome-name"><Link title="Xem câu hỏi của KQHT này" to={duongDanCauHoi(item.maKQHT)}><strong>{item.tenKQHT}</strong></Link><small>{item.moTa || "Chưa có mô tả"}</small></div></td>
-                      <td><code>{item.kyHieu}1-1</code></td>
-                      <td><span className="order-chip">{item.thuTu.toString().padStart(2, "0")}</span></td>
-                      <td><span className="muted-cell">{item.soCauHoi}</span></td>
-                      <td><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
+                      <td data-nhan="Mã câu hỏi"><code>{item.kyHieu}1-1</code></td>
+                      <td data-nhan="Thứ tự"><span className="order-chip">{item.thuTu.toString().padStart(2, "0")}</span></td>
+                      <td data-nhan="Câu hỏi"><span className="muted-cell">{item.soCauHoi}</span></td>
+                      <td data-nhan="Trạng thái"><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
                       <td>
                         <div className="row-actions">
                           <button aria-label={`Sửa ${item.kyHieu}`} className="row-action" onClick={() => openEditForm(item)} title="Sửa" type="button"><BieuTuong name="edit" size={16} /></button>
@@ -283,12 +284,12 @@ export default function TrangKetQuaHocTap() {
 
       {showForm && (
         <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) setShowForm(false); }}>
-          <section aria-labelledby="create-outcome-title" aria-modal="true" className="form-dialog" role="dialog">
+          <section aria-labelledby="create-outcome-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog" role="dialog">
             <header><div><div><h3 id="create-outcome-title">{editing ? `Sửa ${editing.kyHieu} — kết quả học tập` : "Thêm kết quả học tập"}</h3></div></div><button aria-label="Đóng" className="dialog-close" disabled={submitting} onClick={() => setShowForm(false)} type="button"><BieuTuong name="x" size={19} /></button></header>
             <form noValidate onSubmit={handleSubmit}>
               <div className="dialog-body">
                 {submitError && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{submitError}</span></div>}
-                <label className="dialog-field full"><span>Tên kết quả học tập <em>*</em></span><input autoFocus maxLength={100} onChange={(event) => { setForm((current) => ({ ...current, tenKQHT: event.target.value })); setFormErrors((current) => ({ ...current, tenKQHT: undefined })); }} placeholder="Ví dụ: Vận dụng được mô hình dữ liệu quan hệ" value={form.tenKQHT} />{formErrors.tenKQHT && <small className="field-error">{formErrors.tenKQHT}</small>}<small className="field-counter">{form.tenKQHT.length}/100</small></label>
+                <label className="dialog-field full"><span>Tên kết quả học tập <em>*</em></span><input data-focus="" maxLength={100} onChange={(event) => { setForm((current) => ({ ...current, tenKQHT: event.target.value })); setFormErrors((current) => ({ ...current, tenKQHT: undefined })); }} placeholder="Ví dụ: Vận dụng được mô hình dữ liệu quan hệ" value={form.tenKQHT} />{formErrors.tenKQHT && <small className="field-error">{formErrors.tenKQHT}</small>}<small className="field-counter">{form.tenKQHT.length}/100</small></label>
                 <div className="dialog-field-grid">
                   <label className="dialog-field"><span>Thứ tự <em>*</em></span><input disabled={(editing?.soCauHoi ?? 0) > 0} max={26} min={1} onChange={(event) => changeOrder(event.target.value)} type="number" value={form.thuTu} />{formErrors.thuTu && <small className="field-error">{formErrors.thuTu}</small>}{(editing?.soCauHoi ?? 0) > 0 && <small className="field-help">Đã có {editing?.soCauHoi} câu hỏi nên không đổi được thứ tự.</small>}</label>
                   <label className="dialog-field"><span>Ký hiệu</span><div className="readonly-code"><strong>{form.kyHieu || "—"}</strong><small>Tạo tự động theo thứ tự</small></div>{formErrors.kyHieu && <small className="field-error">{formErrors.kyHieu}</small>}</label>

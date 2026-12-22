@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { BieuTuong } from "../../components/BieuTuong";
@@ -96,7 +97,7 @@ export function HopThoaiKyThi({ kyThi, onDong, onDaLuu }: Props) {
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !dangLuu) onDong(); }}>
-      <section aria-labelledby="exam-form-title" aria-modal="true" className="form-dialog exam-form-dialog" role="dialog">
+      <section aria-labelledby="exam-form-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog exam-form-dialog" role="dialog">
         <header>
           <div><div><h3 id="exam-form-title">{kyThi ? "Sửa kỳ thi" : "Tạo kỳ thi"}</h3></div></div>
           <button aria-label="Đóng" className="dialog-close" disabled={dangLuu} onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button>
@@ -104,7 +105,7 @@ export function HopThoaiKyThi({ kyThi, onDong, onDaLuu }: Props) {
         <form noValidate onSubmit={handleSubmit}>
           <div className="dialog-body">
             {loiChung && <div className="form-alert" role="alert"><BieuTuong name="alert" size={16} /><span>{loiChung}</span></div>}
-            <label className="dialog-field full"><span>Tên kỳ thi <em>*</em></span><input autoFocus maxLength={200} onChange={(event) => capNhat("tenKT", event.target.value)} placeholder="Ví dụ: Thi giữa kỳ – ca 1" value={form.tenKT} />{loi.tenKT && <small className="field-error">{loi.tenKT}</small>}</label>
+            <label className="dialog-field full"><span>Tên kỳ thi <em>*</em></span><input data-focus="" maxLength={200} onChange={(event) => capNhat("tenKT", event.target.value)} placeholder="Ví dụ: Thi giữa kỳ – ca 1" value={form.tenKT} />{loi.tenKT && <small className="field-error">{loi.tenKT}</small>}</label>
             <label className="dialog-field full"><span>Môn thi <em>*</em></span><input maxLength={200} onChange={(event) => capNhat("monThi", event.target.value)} placeholder="Ví dụ: Công nghệ phần mềm" value={form.monThi} />{loi.monThi && <small className="field-error">{loi.monThi}</small>}</label>
             <div className="dialog-field-grid">
               <label className="dialog-field"><span>Giờ bắt đầu <em>*</em></span><input onChange={(event) => capNhat("tgBatDau", event.target.value)} type="datetime-local" value={form.tgBatDau} />{loi.tgBatDau && <small className="field-error">{loi.tgBatDau}</small>}</label>

@@ -5,6 +5,7 @@ import { BieuTuong } from "../../components/BieuTuong";
 import type { HoSoCaNhan } from "../../types/api";
 import { useTaiKhoan } from "../xac-thuc/NhaCungCapXacThuc";
 import { dinhDangNgaySinh } from "../thi-sinh/bieuMauThiSinh";
+import { LichThi } from "./TrangThiTrucTuyen";
 import { toiApi } from "./api";
 
 /** Bốn bước dự thi theo tài liệu yêu cầu. */
@@ -59,10 +60,15 @@ export default function TongQuanThiSinh() {
   ];
 
   return (
-    <div className="cand-home">
+    <div className="student-dashboard">
+      <header className="cand-page-head">
+        <h1>Chào {taiKhoan.hoTen}</h1>
+        <p>{ngayHomNay()}</p>
+      </header>
+      <LichThi rutGon />
+      <div className="cand-home">
       <section aria-labelledby="chao-mung" className="panel cand-welcome">
-        <p className="cand-welcome-date"><BieuTuong name="calendar" size={16} /> {ngayHomNay()}</p>
-        <h1 id="chao-mung">Chào mừng bạn đến với kỳ thi</h1>
+        <h2 id="chao-mung">Thông tin dự thi</h2>
 
         <dl className="cand-facts">
           {thongTin.map(([nhan, giaTri]) => <div key={nhan}><dt>{nhan}</dt><dd>{giaTri}</dd></div>)}
@@ -96,6 +102,7 @@ export default function TongQuanThiSinh() {
           </ul>
         </div>
       </section>
+      </div>
     </div>
   );
 }

@@ -93,7 +93,7 @@ export default function TrangMaTranDe() {
     <div className="page-stack matrix-page">
       <section className="page-heading-row">
         <div>
-          <h2>Ma trận đề</h2>
+          <h1>Ma trận đề</h1>
         </div>
         <div className="heading-actions">
           <button className="button button-primary" onClick={() => setShowForm(true)} type="button"><BieuTuong name="plus" size={17} /> Tạo ma trận</button>
@@ -123,18 +123,18 @@ export default function TrangMaTranDe() {
         ) : (
           <>
             <div className="table-scroll">
-              <table className="data-table matrix-table">
+              <table className="data-table ce-records matrix-table">
                 <thead><tr><th>MA TRẬN</th><th>SỐ KQHT</th><th>TỔNG CÂU</th><th>THỜI GIAN</th><th>TRẠNG THÁI</th><th>ĐỀ ĐÃ SINH</th><th>CẬP NHẬT</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {items.map((item) => (
                     <tr key={item.maMT}>
                       <td><Link className="matrix-name" to={`/quan-tri/ma-tran-de/${item.maMT}`}><strong>{item.tenMT}</strong></Link></td>
-                      <td>{item.soKQHT}</td>
-                      <td><strong>{item.tongSoCau}</strong></td>
-                      <td>{item.thoiGianLam} phút</td>
-                      <td><span className={`status-dot ${lopTrangThaiMaTran[item.trangThai]}`}>{nhanTrangThaiMaTran[item.trangThai]}</span></td>
-                      <td>{item.daSinhDe ? "Đã sinh" : <span className="muted-cell">Chưa</span>}</td>
-                      <td><span className="muted-cell">{dinhDangNgay(item.ngayCapNhat ?? item.ngayTao)}</span></td>
+                      <td data-nhan="Số KQHT">{item.soKQHT}</td>
+                      <td data-nhan="Tổng câu"><strong>{item.tongSoCau}</strong></td>
+                      <td data-nhan="Thời gian">{item.thoiGianLam} phút</td>
+                      <td data-nhan="Trạng thái"><span className={`status-dot ${lopTrangThaiMaTran[item.trangThai]}`}>{nhanTrangThaiMaTran[item.trangThai]}</span></td>
+                      <td data-nhan="Đề đã sinh">{item.daSinhDe ? "Đã sinh" : <span className="muted-cell">Chưa</span>}</td>
+                      <td data-nhan="Cập nhật"><span className="muted-cell">{dinhDangNgay(item.ngayCapNhat ?? item.ngayTao)}</span></td>
                       <td>
                         <div className="row-actions">
                           <Link aria-label={`Xem ${item.tenMT}`} className="row-action" title={item.trangThai === "dang_soan" && !item.daSinhDe ? "Sửa" : "Xem"} to={`/quan-tri/ma-tran-de/${item.maMT}`}>

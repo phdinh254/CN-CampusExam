@@ -1,164 +1,131 @@
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
 
-import { BieuTuong } from "./BieuTuong";
+import { BieuTuong, type TenBieuTuong } from "./BieuTuong";
 import { LogoCampusExam } from "./LogoCampusExam";
 import "../styles/thanh-dieu-huong.css";
 
 export type MucDieuHuong = { nhan: string; to: string; end?: boolean };
-/** Nhóm có menu con. `tienTo`: đường dẫn gốc để nhóm vẫn sáng ở trang con không có mục riêng (vd. chi tiết kỳ thi). */
 export type NhomDieuHuong = { nhan: string; muc: MucDieuHuong[]; tienTo?: string };
 export type PhanTuDieuHuong = MucDieuHuong | NhomDieuHuong;
 
 type ThanhDieuHuongProps = {
-  /** Nhãn cho trình đọc màn hình, vd. "Điều hướng quản trị". */
   nhanVung: string;
-  /** Đường dẫn khi bấm logo. */
   trangChu: string;
   phanTu: PhanTuDieuHuong[];
-  /** Cụm tài khoản bên phải (MenuTaiKhoan). */
   taiKhoan: ReactNode;
-  /** Ngưỡng chuyển sang menu thu gọn: quản trị nhiều mục nên thu gọn sớm hơn. */
   kieu: "quan-tri" | "thi-sinh";
 };
 
-/** Ngưỡng chuyển sang ngăn kéo: đo theo bề rộng logo + menu + tài khoản của từng vai trò. */
-const NGUONG_THU_GON = { "quan-tri": "(max-width: 1099px)", "thi-sinh": "(max-width: 767px)" } as const;
+const bieuTuong: Record<string, TenBieuTuong> = {
+  "quan-tri": "dashboard", "ket-qua-hoc-tap": "layers", "cau-hoi": "book",
+  "ma-tran-de": "grid", "sinh-de": "sparkles", "de-thi": "file",
+  "ky-thi": "calendar", "phan-cong-thi": "id-card", "theo-doi-thi": "monitor",
+  "thi-sinh": "users", "bao-cao": "activity", "tham-gia": "calendar",
+  "ket-qua": "book", "lich-su": "clock", "tai-khoan": "user",
+};
 
-function useKhopManHinh(truyVan: string) {
-  const dangKy = useCallback((baoThayDoi: () => void) => {
-    const mq = window.matchMedia(truyVan);
-    mq.addEventListener("change", baoThayDoi);
-    return () => mq.removeEventListener("change", baoThayDoi);
-  }, [truyVan]);
-  return useSyncExternalStore(dangKy, () => window.matchMedia(truyVan).matches);
+function khongDau(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("đ", "d");
 }
 
-const laNhom = (p: PhanTuDieuHuong): p is NhomDieuHuong => "muc" in p;
-const khopDuongDan = (pathname: string, to: string) => pathname === to || pathname.startsWith(`${to}/`);
-
-/**
- * Header một tầng: logo · menu chính · tài khoản. Màn rộng hiện menu ngang có menu con thả xuống;
- * màn hẹp gom menu vào ngăn kéo mở bằng nút hamburger. Menu con hiện khi rê chuột vào nhóm, bấm tên nhóm để ghim;
- * menu đóng khi chọn mục, đổi trang, bấm ra ngoài hoặc nhấn Escape.
- */
 export function ThanhDieuHuong({ nhanVung, trangChu, phanTu, taiKhoan, kieu }: ThanhDieuHuongProps) {
   const { pathname } = useLocation();
-  const idNganKeo = useId();
-  const headerRef = useRef<HTMLElement>(null);
-  // Nhóm ghim (bấm vào tên nhóm) ghi kèm đường dẫn lúc mở: sang trang khác thì tự coi như đã bỏ ghim, không cần effect đặt lại state.
-  const [nhomGhim, setNhomGhim] = useState<{ nhan: string; tai: string } | null>(null);
-  // Nhóm đang được rê chuột vào (chỉ chuột, không tính chạm trên màn cảm ứng).
-  const [nhomRe, setNhomRe] = useState<string | null>(null);
-  const [nganKeo, setNganKeo] = useState<string | null>(null);
-  const thuGon = useKhopManHinh(NGUONG_THU_GON[kieu]);
-  const nhomDangGhim = !thuGon && nhomGhim?.tai === pathname ? nhomGhim.nhan : null;
-  // Rê chuột sang nhóm khác thì hiện nhóm đó; rời ra thì trở về nhóm đang ghim (nếu có).
-  const nhomDangMo = (thuGon ? null : nhomRe) ?? nhomDangGhim;
-  const nganKeoMo = thuGon && nganKeo === pathname;
-
-  const dongHet = () => {
-    setNhomGhim(null);
-    setNhomRe(null);
-    setNganKeo(null);
-  };
+  const drawer = useRef<HTMLDialogElement>(null);
+  const tim = useRef<HTMLDialogElement>(null);
+  const [tuKhoa, setTuKhoa] = useState("");
+  const [gon, setGon] = useState(false);
+  const quanTri = kieu === "quan-tri";
+  const muc = phanTu.flatMap((p) => "muc" in p ? p.muc : [p]);
+  const chon = muc.find((m) => pathname === m.to || (!m.end && pathname.startsWith(m.to + "/")))
+    ?? (pathname.startsWith("/thi-sinh/thi/") ? muc.find((m) => m.to.endsWith("/tham-gia")) : undefined);
+  const nhom = phanTu.find((p) => "muc" in p && chon && p.muc.includes(chon));
+  const ten = chon?.nhan ?? "Đổi mật khẩu";
+  const ketQua = muc.filter((m) => khongDau(m.nhan).includes(khongDau(tuKhoa.trim())));
 
   useEffect(() => {
-    if (!nhomDangGhim && !nganKeoMo) return undefined;
-    const dong = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent) {
-        if (event.key === "Escape") {
-          setNhomGhim(null);
-          setNhomRe(null);
-          setNganKeo(null);
-        }
-        return;
-      }
-      const dich = event.target as Element;
-      // Nhóm ghim chỉ giữ khi bấm vào chính tên nhóm hoặc menu con của nó; ngăn kéo giữ khi bấm trong header.
-      if (nhomDangGhim && dich.closest?.("[data-nhom]")?.getAttribute("data-nhom") !== nhomDangGhim) setNhomGhim(null);
-      if (nganKeoMo && !headerRef.current?.contains(dich)) setNganKeo(null);
-    };
-    document.addEventListener("mousedown", dong);
-    document.addEventListener("keydown", dong);
-    return () => {
-      document.removeEventListener("mousedown", dong);
-      document.removeEventListener("keydown", dong);
-    };
-  }, [nhomDangGhim, nganKeoMo]);
+    document.title = (pathname === "/doi-mat-khau" ? "Đổi mật khẩu" : ten) + " · CampusExam";
+    drawer.current?.close();
+    tim.current?.close();
+    window.scrollTo(0, 0);
+    return () => { document.title = "CampusExam"; };
+  }, [pathname, ten]);
 
-  const lopHeader = ["ce-nav", `ce-nav--${kieu}`, thuGon ? "ce-nav--gon" : "", nganKeoMo ? "ce-nav--mo" : ""].filter(Boolean).join(" ");
+  useEffect(() => {
+    function phimTat(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !document.querySelector('dialog[open], [aria-modal="true"]')) {
+        e.preventDefault();
+        tim.current?.showModal();
+      }
+    }
+    const rong = matchMedia("(min-width: 1101px)");
+    const dong = () => drawer.current?.close();
+    rong.addEventListener("change", dong);
+    document.addEventListener("keydown", phimTat);
+    return () => {
+      rong.removeEventListener("change", dong);
+      document.removeEventListener("keydown", phimTat);
+    };
+  }, []);
+
+  function lienKet(m: MucDieuHuong) {
+    const icon = m.to === "/thi-sinh" ? "home" : bieuTuong[m.to.split("/").pop()!] ?? "file";
+    return (
+      <Link key={m.to} to={m.to} title={m.nhan} aria-label={m.nhan} className="ce-link"
+        aria-current={m === chon ? "page" : undefined}
+        onClick={() => { drawer.current?.close(); tim.current?.close(); }}>
+        <BieuTuong name={icon} size={18} /><span>{m.nhan}</span>
+      </Link>
+    );
+  }
+
+  const logo = <Link to={trangChu} onClick={() => drawer.current?.close()} className="ce-brand" aria-label="CampusExam">
+    <LogoCampusExam size={34} /><strong>Campus<span>Exam</span></strong>
+  </Link>;
+  const menu = <nav aria-label={nhanVung}>
+    {phanTu.map((p) => "muc" in p
+      ? <div className="ce-group" key={p.nhan}><h2>{p.nhan}</h2>{p.muc.map(lienKet)}</div>
+      : lienKet(p))}
+  </nav>;
 
   return (
-    <header className={lopHeader} ref={headerRef}>
-      <div className="ce-nav-inner">
-        <Link aria-label="CampusExam — về trang chủ" className="ce-nav-brand" onClick={dongHet} to={trangChu}>
-          <LogoCampusExam className="ce-nav-logo" nen="toi" size={34} />
-          <strong>Campus<em>Exam</em></strong>
-        </Link>
-
-        <nav aria-label={nhanVung} className="ce-nav-menu" id={idNganKeo}>
-          <ul>
-            {phanTu.map((p) => {
-              if (!laNhom(p)) {
-                return (
-                  <li className="ce-nav-item" key={p.to}>
-                    <NavLink className="ce-nav-link" end={p.end} onClick={dongHet} to={p.to}>
-                      <span className="ce-nav-label" data-label={p.nhan}>{p.nhan}</span>
-                    </NavLink>
-                  </li>
-                );
-              }
-              const mo = nhomDangMo === p.nhan;
-              const ghim = nhomDangGhim === p.nhan;
-              const dangChon = p.tienTo ? khopDuongDan(pathname, p.tienTo) : p.muc.some((m) => khopDuongDan(pathname, m.to));
-              const idMenuCon = `${idNganKeo}-${p.muc[0].to.split("/").pop()}`;
-              return (
-                // Menu con nằm trong <li> và chồng lên mép dưới nút, nên rê từ tên nhóm xuống menu con không rời khỏi vùng này.
-                <li
-                  className={mo ? "ce-nav-item ce-nav-group is-open" : "ce-nav-item ce-nav-group"}
-                  data-nhom={p.nhan}
-                  key={p.nhan}
-                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setNhomRe(p.nhan); }}
-                  onPointerLeave={(e) => { if (e.pointerType === "mouse") setNhomRe((cu) => (cu === p.nhan ? null : cu)); }}
-                >
-                  <button
-                    aria-controls={idMenuCon}
-                    aria-expanded={mo}
-                    className={dangChon ? "ce-nav-link active" : "ce-nav-link"}
-                    // Bấm lần đầu: ghim; bấm lại: bỏ ghim, menu vẫn hiện nếu chuột còn rê trên nhóm.
-                    onClick={() => setNhomGhim(ghim ? null : { nhan: p.nhan, tai: pathname })}
-                    type="button"
-                  >
-                    <span className="ce-nav-label" data-label={p.nhan}>{p.nhan}</span>
-                    <BieuTuong className="ce-nav-chevron" name="chevron-down" size={14} />
-                  </button>
-                  {/* Tên nhóm chỉ hiện làm tiêu đề trong ngăn kéo trên màn hẹp; menu thả xuống trên desktop chỉ có các mục con. */}
-                  <div className="ce-nav-dropdown" id={idMenuCon}>
-                    <span aria-hidden="true" className="ce-nav-group-title">{p.nhan}</span>
-                    {p.muc.map((m) => <NavLink end={m.end} key={m.to} onClick={dongHet} to={m.to}>{m.nhan}</NavLink>)}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="ce-nav-actions">
-          {taiKhoan}
-          <button
-            aria-controls={idNganKeo}
-            aria-expanded={nganKeoMo}
-            aria-label={nganKeoMo ? "Đóng menu" : "Mở menu"}
-            className="ce-nav-toggle"
-            onClick={() => setNganKeo(nganKeoMo ? null : pathname)}
-            type="button"
-          >
-            <BieuTuong name={nganKeoMo ? "x" : "menu"} size={20} />
-          </button>
+    <>
+      <a className="ce-skip" href="#noi-dung">Đến nội dung chính</a>
+      <aside aria-label={nhanVung} className={gon ? "ce-side compact" : "ce-side"}>{logo}{menu}</aside>
+      <header className="ce-header">
+        <button type="button" className="ce-tool ce-collapse" title={gon ? "Mở rộng menu" : "Thu gọn menu"}
+          aria-expanded={!gon} onClick={() => setGon(!gon)}>
+          <BieuTuong name={gon ? "chevron-right" : "chevron-left"} size={18} />
+        </button>
+        <button className="ce-tool ce-open" type="button" aria-label="Mở menu" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()}>
+          <BieuTuong name="menu" size={21} />
+        </button>
+        <div className="ce-trail">
+          <span>{nhom?.nhan ?? (quanTri ? "Quản trị" : "Cổng thí sinh")}</span>
+          <BieuTuong name="chevron-right" size={14} /><strong>{ten}</strong>
         </div>
-      </div>
-      {nganKeoMo && <div aria-hidden="true" className="ce-nav-backdrop" onClick={dongHet} />}
-    </header>
+        <button type="button" className="ce-find" aria-haspopup="dialog" aria-label="Tìm trang Ctrl K" aria-keyshortcuts="Control+k Meta+k" onClick={() => tim.current?.showModal()}>
+          <BieuTuong name="search" size={17} /> <span>Tìm trang</span><kbd>Ctrl K</kbd>
+        </button>
+        {taiKhoan}
+      </header>
+      <dialog className="ce-drawer" ref={drawer} aria-label={nhanVung} onPointerDown={(e) => {
+        if (e.clientX > e.currentTarget.getBoundingClientRect().right) e.currentTarget.close();
+      }}>
+        <div>{logo}<button className="ce-tool" type="button" aria-label="Đóng menu" onClick={() => drawer.current?.close()}><BieuTuong name="x" /></button></div>
+        {menu}
+      </dialog>
+      <dialog className="ce-search" aria-label="Tìm trang" ref={tim} onClose={() => setTuKhoa("")}>
+        <div>
+          <BieuTuong name="search" />
+          <input autoFocus type="search" aria-label="Tên trang" placeholder="Tìm trang…" value={tuKhoa}
+            onChange={(e) => setTuKhoa(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") tim.current?.querySelector<HTMLAnchorElement>("a")?.click(); }} />
+          <button className="ce-tool" type="button" aria-label="Đóng tìm kiếm" onClick={() => tim.current?.close()}><BieuTuong name="x" /></button>
+        </div>
+        {ketQua.map(lienKet)}
+        {!ketQua.length && <p role="status">Không tìm thấy trang phù hợp.</p>}
+      </dialog>
+    </>
   );
 }

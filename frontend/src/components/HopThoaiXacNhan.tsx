@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "./tieuDiemHopThoai";
 import { useEffect, type ReactNode } from "react";
 
 import { BieuTuong } from "./BieuTuong";
@@ -25,7 +26,7 @@ export function HopThoaiXacNhan({ title, children, confirmLabel, danger, busy, e
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) onCancel(); }}>
-      <section aria-labelledby="confirm-dialog-title" aria-modal="true" className="form-dialog confirm-dialog" role="alertdialog">
+      <section aria-labelledby="confirm-dialog-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog confirm-dialog" role="alertdialog">
         <header>
           <div>
             <span className={`dialog-icon${danger ? " danger" : ""}`}><BieuTuong name={danger ? "alert-triangle" : "info"} size={20} /></span>
@@ -38,7 +39,7 @@ export function HopThoaiXacNhan({ title, children, confirmLabel, danger, busy, e
           <div className="confirm-message">{children}</div>
         </div>
         <footer>
-          <button autoFocus className="button button-secondary" disabled={busy} onClick={onCancel} type="button">Hủy</button>
+          <button data-focus="" className="button button-secondary" disabled={busy} onClick={onCancel} type="button">Hủy</button>
           <button aria-busy={busy} className={`button ${danger ? "button-danger" : "button-primary"}`} disabled={busy} onClick={onConfirm} type="button">
             {busy ? "Đang xử lý…" : confirmLabel}
           </button>

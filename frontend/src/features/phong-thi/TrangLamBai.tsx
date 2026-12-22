@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { BieuTuong } from "../../components/BieuTuong";
@@ -59,6 +60,37 @@ function gop(cu: ThayDoiTraLoi | undefined, moi: ThayDoiTraLoi): ThayDoiTraLoi {
   return { ...cu, ...moi, ttCau: moi.ttCau };
 }
 
+const BangCau = memo(function BangCau({ cauHoi, traLoi, cauHienTai, chon }: {
+  cauHoi: BaiLam["cauHoi"];
+  traLoi: ReadonlyMap<number, TraLoiCau>;
+  cauHienTai: number;
+  chon: (so: number) => void;
+}) {
+  return (
+    <div className="pt-grid" id="pt-bang-cau">
+      {cauHoi.map(({ ttCau: so }) => {
+        const tl = traLoi.get(so);
+        const daLam = !!tl?.dapAnChon;
+        const xemLai = !!tl?.danhDau;
+        return (
+          <button
+            aria-current={so === cauHienTai ? "step" : undefined}
+            aria-label={`Câu ${so}${daLam ? ", đã trả lời" : ", chưa trả lời"}${xemLai ? ", đánh dấu xem lại" : ""}`}
+            className={[daLam ? "da-lam" : "", xemLai ? "danh-dau" : "", so === cauHienTai ? "hien-tai" : ""].join(" ")}
+            key={so}
+            onClick={() => chon(so)}
+            type="button"
+          >
+            {so}
+            {daLam && <BieuTuong name="check" className="pt-done" size={12} />}
+            {xemLai && <BieuTuong name="flag" className="pt-review" size={12} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+});
+
 export default function TrangLamBai() {
   const navigate = useNavigate();
   const taiKhoan = useTaiKhoan();
@@ -69,7 +101,7 @@ export default function TrangLamBai() {
   const [bai, setBai] = useState<BaiLam | null>(null);
   const [traLoi, setTraLoi] = useState<Map<number, TraLoiCau>>(new Map());
   const [cauHienTai, setCauHienTai] = useState(1);
-  const [hienDanhSach, setHienDanhSach] = useState(true);
+  const [hienDanhSach, setHienDanhSach] = useState(() => !window.matchMedia("(max-width: 900px)").matches);
   const [xacNhanNop, setXacNhanNop] = useState(false);
   const [dangNop, setDangNop] = useState(false);
   const [loiNop, setLoiNop] = useState<string | null>(null);
@@ -323,17 +355,44 @@ export default function TrangLamBai() {
     return () => window.removeEventListener("keydown", xuLyPhim);
   }, [manHinh.loai, cauHienTai, xacNhanNop, dangNop, chonPhuongAn, chuyenCau]);
 
+  useEffect(() => {
+    const hep = window.matchMedia("(max-width: 900px)");
+    const capNhat = () => setHienDanhSach(!hep.matches);
+    hep.addEventListener("change", capNhat);
+    return () => hep.removeEventListener("change", capNhat);
+  }, []);
+
+  const chonTuBang = useCallback((so: number) => {
+    chuyenCau(so);
+    if (window.matchMedia("(max-width: 900px)").matches) setHienDanhSach(false);
+    requestAnimationFrame(() => tieuDeCau.current?.focus({ preventScroll: true }));
+  }, [chuyenCau]);
+
+  useEffect(() => {
+    tieuDeCau.current?.closest("main")?.scrollTo(0, 0);
+    const nut = document.querySelector<HTMLElement>('.pt-grid [aria-current="step"]');
+    nut?.scrollIntoView({ block: "nearest" });
+  }, [cauHienTai, hienDanhSach]);
+
   const cau = bai?.cauHoi.find((c) => c.ttCau === cauHienTai);
   const traLoiCau = traLoi.get(cauHienTai);
   const soDaTraLoi = [...traLoi.values()].filter((tl) => tl.dapAnChon).length;
   const soDanhDau = [...traLoi.values()].filter((tl) => tl.danhDau).length;
   const mucThoiGian = conLaiGiay <= 60 ? "nguy-cap" : conLaiGiay <= 5 * 60 ? "sap-het" : "";
 
+  const daDongBo = trangThaiLuu === "da_luu";
+  const trangThai = {
+    da_luu: soDaTraLoi || soDanhDau ? "Đã lưu" : "Sẵn sàng",
+    cho_luu: "Chờ lưu",
+    dang_luu: "Đang lưu…",
+    mat_ket_noi: "Chưa lưu được",
+  }[trangThaiLuu];
+
   return (
     <>
       <header className="pt-bar">
         <div className="pt-exam">
-          <LogoCampusExam className="pt-logo" nen="sang" size={42} />
+          <LogoCampusExam className="pt-logo" size={42} />
           <div>
             <strong>{bai?.kyThi.tenKT ?? "Phòng thi"}</strong>
             {bai && <small>Mã đề {bai.kyThi.tenDeCon} · {bai.kyThi.soCau} câu · {bai.kyThi.thoiLuong} phút</small>}
@@ -342,15 +401,20 @@ export default function TrangLamBai() {
 
         {manHinh.loai === "lam_bai" && (
           <div aria-label={`Thời gian còn lại ${dinhDangThoiGian(conLaiGiay)}`} className={`pt-timer ${mucThoiGian}`} role="timer">
-            <span className="pt-timer-label"><BieuTuong name="clock" size={14} /> Thời gian còn lại</span>
+            <span className="pt-timer-label"><BieuTuong name={mucThoiGian ? "alert-triangle" : "clock"} size={14} /> {mucThoiGian === "nguy-cap" ? "Còn ≤ 1 phút" : mucThoiGian ? "Còn ≤ 5 phút" : "Thời gian còn lại"}</span>
             <span className="pt-timer-value">{dinhDangThoiGian(conLaiGiay)}</span>
           </div>
         )}
 
         <div className="pt-bar-end">
+          {manHinh.loai === "lam_bai" && trangThaiLuu !== "mat_ket_noi" && (
+            <span className={daDongBo ? "pt-save synced" : "pt-save"} role="status">
+              <BieuTuong name={daDongBo ? "check" : "clock"} size={16} /> {trangThai}
+            </span>
+          )}
           {manHinh.loai === "lam_bai" && trangThaiLuu === "mat_ket_noi" && (
             <span className="pt-offline" role="alert">
-              <BieuTuong name="wifi-off" size={14} /> Mất kết nối, đang thử lại
+              <BieuTuong name="wifi-off" size={14} /> Mất kết nối · Thử lại…
             </span>
           )}
           <div className="pt-candidate">
@@ -381,6 +445,7 @@ export default function TrangLamBai() {
             <p className="pt-result-meta">Bài làm của bạn đã được ghi nhận trên hệ thống.</p>
             <dl className="pt-result-info">
               <div><dt>Môn thi</dt><dd>{bai.kyThi.monThi}</dd></div>
+              <div><dt>Số câu</dt><dd>{bai.kyThi.soCau}</dd></div>
               <div><dt>Mã đề</dt><dd>{bai.kyThi.tenDeCon}</dd></div>
               <div><dt>{manHinh.ketQua.trangThai === "he_thong_thu" ? "Thời gian thu" : "Thời gian nộp"}</dt><dd>{dinhDangGio.format(new Date(manHinh.ketQua.tgNop))}</dd></div>
             </dl>
@@ -393,6 +458,7 @@ export default function TrangLamBai() {
               <p className="pt-result-hidden">Kỳ thi này không hiển thị điểm ngay.</p>
             )}
             <button className="button button-primary button-lg" onClick={() => navigate("/thi-sinh")} type="button"><BieuTuong name="home" size={18} /> Về trang chủ</button>
+            <Link className="button button-secondary" to="/thi-sinh/thi/lich-su">Xem lịch sử thi</Link>
           </section>
         </main>
       )}
@@ -422,6 +488,7 @@ export default function TrangLamBai() {
                     />
                     <span className="pt-letter">{pa.nhan}</span>
                     <span className="pt-answer-text"><NoiDungCoHinh hinhAnh={cau.hinhAnh} noiDung={pa.noiDung} viTri={`DA${pa.nhan}`} /></span>
+                    {traLoiCau?.dapAnChon === pa.nhan && <BieuTuong name="check" size={20} className="pt-picked" />}
                   </label>
                 ))}
               </fieldset>
@@ -436,36 +503,24 @@ export default function TrangLamBai() {
             </article>
           </main>
 
-          <aside aria-label="Danh sách câu hỏi" className="pt-map">
+          <aside aria-label="Danh sách câu hỏi" className={hienDanhSach ? "pt-map open" : "pt-map"}>
             <div className="pt-map-head">
               <strong>Danh sách câu</strong>
               <span>Đã trả lời {soDaTraLoi}/{soCau}</span>
             </div>
             <div aria-hidden="true" className="pt-progress"><i style={{ width: `${soCau ? (soDaTraLoi / soCau) * 100 : 0}%` }} /></div>
-            {hienDanhSach && (
-              <div className="pt-grid" id="pt-bang-cau">
-                {bai.cauHoi.map(({ ttCau: so }) => {
-                  const tl = traLoi.get(so);
-                  const daLam = !!tl?.dapAnChon;
-                  const xemLai = !!tl?.danhDau;
-                  return (
-                    <button
-                      aria-current={so === cauHienTai ? "step" : undefined}
-                      aria-label={`Câu ${so}${daLam ? ", đã trả lời" : ""}${xemLai ? ", đánh dấu xem lại" : ""}`}
-                      className={[daLam ? "da-lam" : "", xemLai ? "danh-dau" : "", so === cauHienTai ? "hien-tai" : ""].join(" ")}
-                      key={so}
-                      onClick={() => chuyenCau(so)}
-                      type="button"
-                    >
-                      {so}
-                    </button>
-                  );
-                })}
+            {hienDanhSach && <>
+              <div className="pt-key">
+                <span><BieuTuong name="check" size={15} />Đã làm</span>
+                <span><BieuTuong name="flag" size={13} />Xem lại ({soDanhDau})</span>
+                <span><i />Chưa làm ({soCau - soDaTraLoi})</span>
+                <span><i className="pt-current" />Đang xem</span>
               </div>
-            )}
+              <BangCau cauHoi={bai.cauHoi} traLoi={traLoi} cauHienTai={cauHienTai} chon={chonTuBang} />
+            </>}
             <div className="pt-map-actions">
-              <button aria-controls="pt-bang-cau" aria-expanded={hienDanhSach} className="button button-secondary button-lg" onClick={() => setHienDanhSach((hien) => !hien)} type="button">
-                <BieuTuong name="grid" size={16} /> {hienDanhSach ? "Thu gọn danh sách" : "Danh sách câu"}
+              <button aria-controls={hienDanhSach ? "pt-bang-cau" : undefined} aria-expanded={hienDanhSach} className="button button-secondary button-lg" onClick={() => setHienDanhSach((hien) => !hien)} type="button">
+                <BieuTuong name="grid" size={16} /> {hienDanhSach ? "Thu gọn" : "Danh sách câu"}
               </button>
               <button className="button button-primary button-lg" onClick={() => { setLoiNop(null); setXacNhanNop(true); }} type="button">
                 <BieuTuong name="send" size={16} /> Nộp bài
@@ -477,18 +532,21 @@ export default function TrangLamBai() {
 
       {xacNhanNop && manHinh.loai === "lam_bai" && (
         <div className="pt-overlay" role="presentation">
-          <div aria-labelledby="pt-nop-tieu-de" aria-modal="true" className="pt-dialog" role="dialog">
-            <h2 id="pt-nop-tieu-de">Nộp bài thi?</h2>
+          <div aria-labelledby="pt-nop-tieu-de" aria-describedby="pt-canh-bao" aria-modal="true" ref={tieuDiemHopThoai} className="pt-dialog" role="dialog">
+            <h2 id="pt-nop-tieu-de">Xác nhận nộp bài</h2>
+            <p id="pt-canh-bao">Sau khi nộp, bạn sẽ không thể sửa câu trả lời.</p>
+            {!daDongBo && <div className="pt-dialog-error" role="status">{trangThai}. Còn thay đổi chưa được máy chủ xác nhận.</div>}
             {loiNop && <p className="pt-dialog-error" role="alert">{loiNop}</p>}
             <dl>
-              <div><dt>Đã trả lời</dt><dd>{soDaTraLoi}/{soCau}</dd></div>
+              <div><dt>Tổng số câu</dt><dd>{soCau}</dd></div>
+              <div><dt>Đã trả lời</dt><dd>{soDaTraLoi}</dd></div>
               <div><dt>Chưa trả lời</dt><dd className={soCau - soDaTraLoi > 0 ? "canh-bao" : ""}>{soCau - soDaTraLoi}</dd></div>
               <div><dt>Đánh dấu xem lại</dt><dd>{soDanhDau}</dd></div>
               <div><dt>Thời gian còn lại</dt><dd>{dinhDangThoiGian(conLaiGiay)}</dd></div>
             </dl>
             <div className="pt-dialog-actions">
-              <button autoFocus className="button button-secondary" disabled={dangNop} onClick={() => setXacNhanNop(false)} type="button">Quay lại làm bài</button>
-              <button className="button button-primary" disabled={dangNop} onClick={() => void nopBai()} type="button">{dangNop ? "Đang nộp…" : "Nộp bài"}</button>
+              <button data-focus="" className="button button-secondary" disabled={dangNop} onClick={() => setXacNhanNop(false)} type="button">Quay lại làm bài</button>
+              <button className="button button-primary" disabled={dangNop} onClick={() => void nopBai()} type="button">{dangNop ? "Đang nộp…" : "Xác nhận nộp bài"}</button>
             </div>
           </div>
         </div>

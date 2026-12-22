@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -115,9 +116,10 @@ export default function TrangNganHangCauHoi() {
 
   // Gõ tìm kiếm: chờ người dùng ngừng gõ 300 ms mới gọi API.
   useEffect(() => {
+    if (query.trim() === tuKhoa) return;
     const timer = window.setTimeout(() => { setTuKhoa(query.trim()); setTrang(1); }, 300);
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, tuKhoa]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -337,7 +339,7 @@ export default function TrangNganHangCauHoi() {
   return (
     <div className="page-stack">
       <section className="page-heading-row">
-        <div><h2>Ngân hàng câu hỏi</h2></div>
+        <div><h1>Ngân hàng câu hỏi</h1></div>
         <div className="heading-actions">
           <Link className="button button-secondary" to="/quan-tri/cau-hoi/nhap"><BieuTuong name="upload" size={17} /> Nhập từ Word</Link>
           <button className="button button-primary" disabled={kqhtDangDung.length === 0} onClick={moThem} title={kqhtDangDung.length === 0 ? "Cần ít nhất một KQHT đang sử dụng" : undefined} type="button">
@@ -381,17 +383,17 @@ export default function TrangNganHangCauHoi() {
         ) : (
           <>
             <div className="table-scroll" aria-busy={loading}>
-              <table className="data-table question-table">
+              <table className="data-table ce-records question-table">
                 <thead><tr><th>MÃ CÂU HỎI</th><th>NỘI DUNG CÂU HỎI</th><th>KQHT</th><th>MỨC ĐỘ</th><th>TRẠNG THÁI</th><th>CẬP NHẬT</th><th><span className="sr-only">THAO TÁC</span></th></tr></thead>
                 <tbody>
                   {(data?.duLieu ?? []).map((item) => (
                     <tr className={item.trangThai === "ngung_su_dung" ? "question-row-muted" : undefined} key={item.maCH}>
                       <td><strong className="question-code">{item.maCauHoi}</strong></td>
                       <td><div className="question-cell"><strong>{item.tomTat}</strong></div></td>
-                      <td><span className="outcome-badge" title={tenKqht.get(item.kqht.maKQHT)}>{item.kqht.kyHieu}</span></td>
-                      <td><span className={`level-badge ${levelClass[item.maMD]}`}>{MUC_DO[item.maMD]}</span></td>
-                      <td><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
-                      <td><span className="muted-cell">{dinhDangNgay(item.ngayCapNhat)}</span></td>
+                      <td data-nhan="KQHT"><span className="outcome-badge" title={tenKqht.get(item.kqht.maKQHT)}>{item.kqht.kyHieu}</span></td>
+                      <td data-nhan="Mức độ"><span className={`level-badge ${levelClass[item.maMD]}`}>{MUC_DO[item.maMD]}</span></td>
+                      <td data-nhan="Trạng thái"><span className={`status-dot ${item.trangThai === "dang_su_dung" ? "status-active" : "status-disabled"}`}>{statusLabels[item.trangThai]}</span></td>
+                      <td data-nhan="Cập nhật"><span className="muted-cell">{dinhDangNgay(item.ngayCapNhat)}</span></td>
                       <td>
                         <div className="row-actions">
                           <button aria-label={`Sửa ${item.maCauHoi}`} className="row-action" onClick={() => void moSua(item.maCH)} title="Sửa" type="button"><BieuTuong name="edit" size={16} /></button>
@@ -425,7 +427,7 @@ export default function TrangNganHangCauHoi() {
 
       {editor && (
         <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !submitting) dongEditor(); }}>
-          <section aria-labelledby="question-dialog-title" aria-modal="true" className="form-dialog question-dialog" role="dialog">
+          <section aria-labelledby="question-dialog-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog question-dialog" role="dialog">
             <header>
               <div>
                 <div><h3 id="question-dialog-title">{editor.mode === "create" ? "Thêm câu hỏi" : `Sửa câu hỏi ${editingDetail?.maCauHoi ?? ""}`}</h3></div>
@@ -469,7 +471,7 @@ export default function TrangNganHangCauHoi() {
                     <section className="qf-section">
                       <div className="qf-section-head"><h4><label htmlFor="qf-noi-dung">Nội dung câu hỏi <em>*</em></label></h4><small>{form.noiDung.length}/{GIOI_HAN.noiDung}</small></div>
                       <div className="dialog-field qf-stem">
-                        <textarea autoFocus id="qf-noi-dung" maxLength={GIOI_HAN.noiDung} onChange={(event) => { capNhatForm("noiDung", event.target.value); ghiConTro("noiDung", event.currentTarget); }} onSelect={(event) => ghiConTro("noiDung", event.currentTarget)} placeholder="Nhập nội dung câu hỏi…" rows={4} value={form.noiDung} />
+                        <textarea data-focus="" id="qf-noi-dung" maxLength={GIOI_HAN.noiDung} onChange={(event) => { capNhatForm("noiDung", event.target.value); ghiConTro("noiDung", event.currentTarget); }} onSelect={(event) => ghiConTro("noiDung", event.currentTarget)} placeholder="Nhập nội dung câu hỏi…" rows={4} value={form.noiDung} />
                         {formErrors.noiDung && <small className="field-error">{formErrors.noiDung}</small>}
                         {anhCuaO("noiDung", "nội dung")}
                       </div>

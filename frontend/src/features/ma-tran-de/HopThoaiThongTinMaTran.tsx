@@ -1,3 +1,4 @@
+import { tieuDiemHopThoai } from "../../components/tieuDiemHopThoai";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 import { BieuTuong } from "../../components/BieuTuong";
@@ -34,11 +35,11 @@ export function HopThoaiThongTinMaTran({ tieuDe, nutXacNhan, tenMT = "", thoiGia
 
   return (
     <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onDong(); }}>
-      <section aria-labelledby="matrix-info-title" aria-modal="true" className="form-dialog" role="dialog">
+      <section aria-labelledby="matrix-info-title" aria-modal="true" ref={tieuDiemHopThoai} className="form-dialog" role="dialog">
         <header><div><div><h3 id="matrix-info-title">{tieuDe}</h3></div></div><button aria-label="Đóng" className="dialog-close" onClick={onDong} type="button"><BieuTuong name="x" size={19} /></button></header>
         <form noValidate onSubmit={handleSubmit}>
           <div className="dialog-body">
-            <label className="dialog-field full"><span>Tên ma trận <em>*</em></span><input autoFocus maxLength={200} onChange={(event) => { setTen(event.target.value); setLoi((x) => ({ ...x, tenMT: undefined })); }} placeholder="Ví dụ: Tin học cơ bản – giữa kỳ" value={ten} />{loi.tenMT && <small className="field-error">{loi.tenMT}</small>}<small className="field-counter">{ten.length}/200</small></label>
+            <label className="dialog-field full"><span>Tên ma trận <em>*</em></span><input data-focus="" maxLength={200} onChange={(event) => { setTen(event.target.value); setLoi((x) => ({ ...x, tenMT: undefined })); }} placeholder="Ví dụ: Tin học cơ bản – giữa kỳ" value={ten} />{loi.tenMT && <small className="field-error">{loi.tenMT}</small>}<small className="field-counter">{ten.length}/200</small></label>
             <label className="dialog-field full"><span>Thời gian làm bài (phút) <em>*</em></span><input max={600} min={1} onChange={(event) => { setThoiGian(Number(event.target.value)); setLoi((x) => ({ ...x, thoiGianLam: undefined })); }} type="number" value={thoiGian} />{loi.thoiGianLam && <small className="field-error">{loi.thoiGianLam}</small>}</label>
           </div>
           <footer><button className="button button-secondary" onClick={onDong} type="button">Hủy</button><button className="button button-primary" type="submit">{nutXacNhan}</button></footer>

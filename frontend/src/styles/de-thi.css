@@ -3,7 +3,7 @@
 .paper-generate { display: flex; flex-direction: column; padding: 20px; }
 .paper-generate-footer { display: flex; justify-content: flex-end; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); }
 .paper-panel-head { margin-bottom: 16px; }
-.paper-panel-head h3 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); }
+.paper-panel-head h2 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); }
 
 .paper-summary { display: flex; flex-direction: column; padding: 20px; }
 .paper-summary-name { display: block; margin-bottom: 14px; color: var(--ink); font-size: var(--fs-emphasis); }

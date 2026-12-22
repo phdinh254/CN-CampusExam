@@ -10,7 +10,7 @@
 .matrix-step { padding: 18px 20px; }
 .matrix-step > header, .matrix-step-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .matrix-step-title { display: block; padding: 18px 20px 4px; margin-bottom: 0; }
-.matrix-step h3, .matrix-step-title h3 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); }
+.matrix-step h2, .matrix-step-title h2 { margin: 0; color: var(--ink); font-size: var(--fs-section-title); }
 .matrix-step p, .matrix-step-title p, .matrix-muted { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-caption); }
 .matrix-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .matrix-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 7px 12px; border: 1px dashed var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font: inherit; font-size: var(--fs-caption); cursor: pointer; }

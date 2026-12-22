@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import "../styles/phong-thi.css";
@@ -9,7 +10,7 @@ import "../styles/phong-thi.css";
 export default function BoCucPhongThi() {
   return (
     <div className="pt">
-      <Outlet />
+      <Suspense fallback={<div className="ce-loading" role="status">Đang tải…</div>}><Outlet /></Suspense>
     </div>
   );
 }

@@ -228,7 +228,7 @@ export function KhungLuotThi({ kyThi, now }: { kyThi: KyThiTomTat[] | null; now:
   return (
     <article className="panel tq-panel">
       <header className="tq-panel-head">
-        <h3>Lượt thi</h3>
+        <h2>Lượt thi</h2>
         <div className="tq-range" ref={vungChon}>
           <div aria-label="Khoảng thời gian" className="segmented tq-range-segmented" role="group">
             {MOC_CO_SAN.map(([giaTri, nhan]) => (
