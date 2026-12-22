@@ -20,7 +20,8 @@ public sealed class BoNhoLoTraLoi
 
     public long LoCuoi(int maBL) => loCuoi.GetValueOrDefault(maBL);
 
-    public bool LaLoCu(int maBL, long soThuTuLo) => soThuTuLo <= loCuoi.GetValueOrDefault(maBL);
+    /// <summary>Bài chưa ghi lô nào thì mọi lô đều mới, kể cả lô số 0.</summary>
+    public bool LaLoCu(int maBL, long soThuTuLo) => loCuoi.TryGetValue(maBL, out var cuoi) && soThuTuLo <= cuoi;
 
     public void GhiNhan(int maBL, long soThuTuLo) =>
         loCuoi.AddOrUpdate(maBL, soThuTuLo, (_, cu) => Math.Max(cu, soThuTuLo));
@@ -220,18 +221,32 @@ public sealed class EfDichVuBaiLam(
 
         var bai = nc.BaiLam!;
         var hanNop = QuyTacBaiLam.HanNop(nc.TgBatDau, nc.ThoiLuong, bai.PhutCongThem);
-        if (boNhoLo.LaLoCu(bai.MaBL, lo.SoThuTuLo))
-        {
-            return KetQua<KetQuaLuuDto>.Ok(new KetQuaLuuDto(boNhoLo.LoCuoi(bai.MaBL), now, hanNop));
-        }
-
-        var loiLo = await GhiLoAsync(bai.MaBL, nc.MaDeCon, lo, now, cancellationToken);
+        var (maTheoTt, loiLo) = await KiemTraLoAsync(nc.MaDeCon, lo, cancellationToken);
         if (loiLo is not null)
         {
             return loiLo;
         }
 
+        dbContext.ChangeTracker.Clear();
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+        if (!await KhoaBaiDangLamAsync(bai.MaBL, now, cancellationToken))
+        {
+            // Bài vừa được nộp hoặc thu ở request khác: không nhận thay đổi sau khi đóng.
+            await transaction.RollbackAsync(cancellationToken);
+            return DaDong("Bài làm đã được nộp hoặc đã được thu.");
+        }
+
+        // Kiểm tra số lô sau khi giữ khóa bài để hai request cùng lô không cùng ghi.
+        if (boNhoLo.LaLoCu(bai.MaBL, lo.SoThuTuLo))
+        {
+            await transaction.CommitAsync(cancellationToken);
+            return KetQua<KetQuaLuuDto>.Ok(new KetQuaLuuDto(boNhoLo.LoCuoi(bai.MaBL), now, hanNop));
+        }
+
+        await GhiThayDoiAsync(bai.MaBL, nc.MaDeCon, lo, maTheoTt, now, cancellationToken);
         boNhoLo.GhiNhan(bai.MaBL, lo.SoThuTuLo);
+        await transaction.CommitAsync(cancellationToken);
+        dbContext.ChangeTracker.Clear();
         return KetQua<KetQuaLuuDto>.Ok(new KetQuaLuuDto(lo.SoThuTuLo, now, hanNop));
     }
 
@@ -263,16 +278,14 @@ public sealed class EfDichVuBaiLam(
             }
             else
             {
-                if (!boNhoLo.LaLoCu(bai.MaBL, lo.SoThuTuLo) && lo.ThayDoi.Count > 0)
+                var (maTheoTt, loiLo) = await KiemTraLoAsync(nc.MaDeCon, lo, cancellationToken);
+                if (loiLo is not null)
                 {
-                    var loiLo = await GhiLoAsync(bai.MaBL, nc.MaDeCon, lo, now, cancellationToken);
-                    if (loiLo is not null)
-                    {
-                        return loiLo;
-                    }
+                    return loiLo;
                 }
 
-                await ChamAsync(bai.MaBL, nc.MaDeCon, BaiLam.DaNop, now, cancellationToken);
+                // Lô cuối được ghi trong cùng transaction với chấm và đóng bài.
+                await ChamAsync(bai.MaBL, nc.MaDeCon, BaiLam.DaNop, now, cancellationToken, (lo, maTheoTt));
             }
         }
 
@@ -441,72 +454,116 @@ public sealed class EfDichVuBaiLam(
         return null;
     }
 
-    private async Task<LoiNghiepVu?> GhiLoAsync(
-        int maBL,
+    /// <summary>Câu trong lô phải thuộc đề con; trả về bảng thứ tự câu → mã câu hỏi.</summary>
+    private async Task<(Dictionary<int, int> MaTheoTt, LoiNghiepVu? Loi)> KiemTraLoAsync(
         int maDeCon,
         LoTraLoiRequest lo,
-        DateTime now,
         CancellationToken cancellationToken)
     {
-        if (lo.ThayDoi.Count > 0)
+        if (lo.ThayDoi.Count == 0)
         {
-            var maTheoTt = await dbContext.HoanVis
-                .AsNoTracking()
-                .Where(hv => hv.MaDeCon == maDeCon)
-                .ToDictionaryAsync(hv => hv.TtCau, hv => hv.MaCH, cancellationToken);
-
-            var sai = lo.ThayDoi.Where(td => !maTheoTt.ContainsKey(td.TtCau)).Select(td => td.TtCau).Distinct().ToList();
-            if (sai.Count > 0)
-            {
-                return new LoiNghiepVu(LoaiLoi.KhongHopLe, MaLoi.ValidationFailed, "Dữ liệu không hợp lệ",
-                    $"Đề không có câu số {string.Join(", ", sai)}.", "thayDoi");
-            }
-
-            var maCH = lo.ThayDoi.Select(td => maTheoTt[td.TtCau]).Distinct().ToList();
-            var hienCo = await dbContext.TraLois
-                .Where(tl => tl.MaBL == maBL && maCH.Contains(tl.MaCH))
-                .ToDictionaryAsync(tl => tl.MaCH, cancellationToken);
-
-            // Trong một lô, thay đổi sau cùng của cùng một câu thắng.
-            foreach (var td in lo.ThayDoi)
-            {
-                var ma = maTheoTt[td.TtCau];
-                if (!hienCo.TryGetValue(ma, out var tl))
-                {
-                    tl = new TraLoi { MaBL = maBL, MaCH = ma, MaDeCon = maDeCon };
-                    dbContext.TraLois.Add(tl);
-                    hienCo[ma] = tl;
-                }
-
-                if (td.DapAnChon is not null)
-                {
-                    tl.DapAnChon = td.DapAnChon.Length == 0 ? null : td.DapAnChon;
-                    tl.ThoiGianChon = now;
-                }
-
-                if (td.DanhDau is { } danhDau)
-                {
-                    tl.DanhDau = (short)(danhDau ? 1 : 0);
-                }
-            }
+            return ([], null);
         }
 
-        await dbContext.BaiLams
-            .Where(bl => bl.MaBL == maBL && bl.TrangThaiBaiLam == BaiLam.DangLam)
-            .ExecuteUpdateAsync(s => s.SetProperty(bl => bl.LanHdCuoi, now), cancellationToken);
+        var maTheoTt = await dbContext.HoanVis
+            .AsNoTracking()
+            .Where(hv => hv.MaDeCon == maDeCon)
+            .ToDictionaryAsync(hv => hv.TtCau, hv => hv.MaCH, cancellationToken);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
-        return null;
+        var sai = lo.ThayDoi.Where(td => !maTheoTt.ContainsKey(td.TtCau)).Select(td => td.TtCau).Distinct().ToList();
+        if (sai.Count > 0)
+        {
+            return (maTheoTt, new LoiNghiepVu(LoaiLoi.KhongHopLe, MaLoi.ValidationFailed, "Dữ liệu không hợp lệ",
+                $"Đề không có câu số {string.Join(", ", sai)}.", "thayDoi"));
+        }
+
+        return (maTheoTt, null);
     }
 
     /// <summary>
-    /// Chấm và đóng bài trong một transaction. Chỉ đóng bài còn đang làm (điều kiện trong UPDATE),
-    /// nên nộp và thu đồng thời không chấm hai lần. Trả về false khi bài đã bị đóng ở request khác.
+    /// Giữ khóa dòng BAILAM tới hết transaction hiện tại nếu bài còn đang làm. Mọi đường ghi câu trả lời
+    /// và chấm bài đều khóa dòng này trước tiên nên chạy tuần tự theo từng bài.
     /// </summary>
-    private async Task<bool> ChamAsync(int maBL, int maDeCon, byte trangThai, DateTime tgNop, CancellationToken cancellationToken)
+    private async Task<bool> KhoaBaiDangLamAsync(int maBL, DateTime now, CancellationToken cancellationToken) =>
+        await dbContext.BaiLams
+            .Where(bl => bl.MaBL == maBL && bl.TrangThaiBaiLam == BaiLam.DangLam)
+            .ExecuteUpdateAsync(
+                s => s.SetProperty(bl => bl.LanHdCuoi, bl => bl.LanHdCuoi > now ? bl.LanHdCuoi : now),
+                cancellationToken) > 0;
+
+    /// <summary>Ghi thay đổi của lô; gọi trong transaction đã giữ khóa bài.</summary>
+    private async Task GhiThayDoiAsync(
+        int maBL,
+        int maDeCon,
+        LoTraLoiRequest lo,
+        Dictionary<int, int> maTheoTt,
+        DateTime now,
+        CancellationToken cancellationToken)
+    {
+        if (lo.ThayDoi.Count == 0)
+        {
+            return;
+        }
+
+        var maCH = lo.ThayDoi.Select(td => maTheoTt[td.TtCau]).Distinct().ToList();
+        var hienCo = await dbContext.TraLois
+            .Where(tl => tl.MaBL == maBL && maCH.Contains(tl.MaCH))
+            .ToDictionaryAsync(tl => tl.MaCH, cancellationToken);
+
+        // Trong một lô, thay đổi sau cùng của cùng một câu thắng.
+        foreach (var td in lo.ThayDoi)
+        {
+            var ma = maTheoTt[td.TtCau];
+            if (!hienCo.TryGetValue(ma, out var tl))
+            {
+                tl = new TraLoi { MaBL = maBL, MaCH = ma, MaDeCon = maDeCon };
+                dbContext.TraLois.Add(tl);
+                hienCo[ma] = tl;
+            }
+
+            if (td.DapAnChon is not null)
+            {
+                tl.DapAnChon = td.DapAnChon.Length == 0 ? null : td.DapAnChon;
+                tl.ThoiGianChon = now;
+            }
+
+            if (td.DanhDau is { } danhDau)
+            {
+                tl.DanhDau = (short)(danhDau ? 1 : 0);
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Ghi lô cuối (nếu có), chấm và đóng bài trong một transaction. Khóa dòng bài còn đang làm trước khi
+    /// đọc câu trả lời, nên lần lưu đồng thời hoặc ghi xong trước khi chấm, hoặc bị từ chối vì bài đã đóng;
+    /// nộp và thu đồng thời không chấm hai lần. Trả về false khi bài đã bị đóng ở request khác.
+    /// </summary>
+    private async Task<bool> ChamAsync(
+        int maBL,
+        int maDeCon,
+        byte trangThai,
+        DateTime tgNop,
+        CancellationToken cancellationToken,
+        (LoTraLoiRequest Lo, Dictionary<int, int> MaTheoTt)? loCuoi = null)
     {
         dbContext.ChangeTracker.Clear();
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        if (!await KhoaBaiDangLamAsync(maBL, tgNop, cancellationToken))
+        {
+            // Bài đã được đóng ở request khác.
+            await transaction.RollbackAsync(cancellationToken);
+            return false;
+        }
+
+        if (loCuoi is { } c && !boNhoLo.LaLoCu(maBL, c.Lo.SoThuTuLo))
+        {
+            await GhiThayDoiAsync(maBL, maDeCon, c.Lo, c.MaTheoTt, tgNop, cancellationToken);
+            dbContext.ChangeTracker.Clear();
+        }
 
         var dapAnDung = await dbContext.HoanVis
             .AsNoTracking()
@@ -536,7 +593,7 @@ public sealed class EfDichVuBaiLam(
 
         if (soDong == 0)
         {
-            // Bài đã được đóng ở request khác.
+            // Không xảy ra khi đã giữ khóa; giữ lại để không bao giờ chấm bài đã đóng.
             await transaction.RollbackAsync(cancellationToken);
             dbContext.ChangeTracker.Clear();
             return false;

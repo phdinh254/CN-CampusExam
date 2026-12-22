@@ -11,6 +11,8 @@ import { useTaiKhoan } from "../xac-thuc/NhaCungCapXacThuc";
 
 const CHU_CAI: DapAn[] = ["A", "B", "C", "D"];
 const CHU_KY_LUU_MS = 3000;
+/** Không có thay đổi thì vẫn hỏi máy chủ định kỳ để nhận hạn mới (cộng giờ) và giờ máy chủ. */
+const CHU_KY_DONG_BO_MS = 15000;
 const dinhDangDiem = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 const dinhDangGio = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
@@ -73,46 +75,90 @@ export default function TrangLamBai() {
   const [loiNop, setLoiNop] = useState<string | null>(null);
   const [trangThaiLuu, setTrangThaiLuu] = useState<TrangThaiLuu>("da_luu");
   const [hanNop, setHanNop] = useState<number>(0);
-  const [doLech, setDoLech] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
+  // Giờ máy chủ = mốc máy chủ lần đồng bộ cuối + thời gian trôi theo performance.now (không phụ thuộc
+  // đồng hồ thiết bị bị chỉnh tới hay lùi).
+  const [mocServer, setMocServer] = useState<{ server: number; perf: number }>({ server: 0, perf: 0 });
+  const [tick, setTick] = useState(() => performance.now());
 
   const choLuu = useRef<Map<number, ThayDoiTraLoi>>(new Map());
+  /** Lô đang gửi, chưa có xác nhận của máy chủ; nộp bài phải gửi kèm. */
+  const loDangGui = useRef<ThayDoiTraLoi[]>([]);
   const dangGui = useRef(false);
   const daKetThuc = useRef(false);
   const lanNopTuDong = useRef(0);
+  const lanDongBo = useRef(0);
+  /** Gọi nộp bài từ guiLo (khai báo sau) khi máy chủ báo bài đã đóng, để hiện kết quả. */
+  const layKetQuaKhiDong = useRef<() => void>(() => undefined);
+  /** Số lô tăng dần trong phiên, không lùi khi đồng hồ thiết bị lùi. */
+  const loCuoi = useRef(0);
 
   const soCau = bai?.cauHoi.length ?? 0;
-  const conLaiGiay = Math.max(0, Math.floor((hanNop - (now + doLech)) / 1000));
+  const gioServer = mocServer.server + (tick - mocServer.perf);
+  const conLaiMs = hanNop > 0 ? hanNop - gioServer : Number.POSITIVE_INFINITY;
+  const conLaiGiay = Number.isFinite(conLaiMs) ? Math.max(0, Math.ceil(conLaiMs / 1000)) : 0;
+
+  const soLoMoi = useCallback(() => {
+    loCuoi.current = Math.max(Date.now(), loCuoi.current + 1);
+    return loCuoi.current;
+  }, []);
+
+  const dongBoGio = useCallback((gio: string) => {
+    setMocServer({ server: new Date(gio).getTime(), perf: performance.now() });
+    lanDongBo.current = performance.now();
+  }, []);
 
   const ketThuc = useCallback((tieuDe: string, noiDung: string) => {
     daKetThuc.current = true;
     setManHinh({ loai: "loi", tieuDe, noiDung });
   }, []);
 
-  /** Gửi các thay đổi đang chờ thành một lô; lỗi mạng thì giữ lại để gửi lần sau. */
-  const guiLo = useCallback(async () => {
-    if (!bai || !maKT || dangGui.current || daKetThuc.current || choLuu.current.size === 0) return;
+  /**
+   * Gửi các thay đổi đang chờ thành một lô; lỗi mạng thì giữ lại để gửi lần sau. Không có thay đổi
+   * thì chỉ đồng bộ hạn nộp và giờ máy chủ khi đã quá chu kỳ (hoặc khi được yêu cầu).
+   * Trả về hạn nộp và giờ máy chủ nhận được, null nếu không gửi hoặc lỗi.
+   */
+  const guiLo = useCallback(async (batBuocDongBo = false): Promise<{ hanNop: number; gioServer: number } | null> => {
+    if (!bai || !maKT || dangGui.current || daKetThuc.current) return null;
+    const canDongBo = batBuocDongBo || performance.now() - lanDongBo.current >= CHU_KY_DONG_BO_MS;
+    if (choLuu.current.size === 0 && !canDongBo) return null;
     dangGui.current = true;
     const lo = [...choLuu.current.values()];
+    loDangGui.current = lo;
     choLuu.current = new Map();
-    setTrangThaiLuu("dang_luu");
-    try {
-      const kq = await toiApi.luu(maKT, { soThuTuLo: Date.now(), thayDoi: lo });
-      setHanNop(new Date(kq.hanNop).getTime());
-      setTrangThaiLuu(choLuu.current.size > 0 ? "cho_luu" : "da_luu");
-    } catch (error) {
-      // Trả lô về hàng chờ; thay đổi mới hơn của cùng câu được giữ.
+    if (lo.length > 0) setTrangThaiLuu("dang_luu");
+    const soLo = soLoMoi();
+    const traVeHangCho = () => {
+      // Thay đổi mới hơn của cùng câu được giữ.
       for (const td of lo) choLuu.current.set(td.ttCau, gop(td, choLuu.current.get(td.ttCau) ?? { ttCau: td.ttCau }));
+    };
+    try {
+      const kq = await toiApi.luu(maKT, { soThuTuLo: soLo, thayDoi: lo });
+      const han = new Date(kq.hanNop).getTime();
+      setHanNop(han);
+      dongBoGio(kq.luuLuc);
+      if (kq.loDaLuu !== soLo) {
+        // Máy chủ coi lô này là cũ (đã có lô số lớn hơn): chưa được lưu, gửi lại với số lớn hơn.
+        loCuoi.current = Math.max(loCuoi.current, kq.loDaLuu);
+        traVeHangCho();
+      }
+      setTrangThaiLuu(choLuu.current.size > 0 ? "cho_luu" : "da_luu");
+      return { hanNop: han, gioServer: new Date(kq.luuLuc).getTime() };
+    } catch (error) {
+      traVeHangCho();
+      if (daKetThuc.current) return null;
       if (error instanceof LoiApiHttp && error.code === "ATTEMPT_CLOSED") {
-        ketThuc("Bài làm đã đóng", "Đã hết giờ làm bài, hệ thống đã thu bài của bạn.");
+        // Hết giờ hoặc giám thị thu bài: lệnh nộp trả lại kết quả của bài đã đóng.
+        layKetQuaKhiDong.current();
       } else {
         setTrangThaiLuu("mat_ket_noi");
       }
+      return null;
     } finally {
-      ghiChoLuu(bai.maBL, choLuu.current);
+      loDangGui.current = [];
+      if (!daKetThuc.current) ghiChoLuu(bai.maBL, choLuu.current);
       dangGui.current = false;
     }
-  }, [bai, maKT, ketThuc]);
+  }, [bai, maKT, soLoMoi, dongBoGio]);
 
   // Vào phòng thi: bắt đầu hoặc tiếp tục bài, khôi phục thay đổi chưa gửi.
   useEffect(() => {
@@ -135,7 +181,7 @@ export default function TrangLamBai() {
         }
         choLuu.current = choGui;
         setTraLoi(daLuu);
-        setDoLech(new Date(ketQua.gioServer).getTime() - Date.now());
+        dongBoGio(ketQua.gioServer);
         setHanNop(new Date(ketQua.hanNop).getTime());
         setTrangThaiLuu(choGui.size > 0 ? "cho_luu" : "da_luu");
         setBai(ketQua);
@@ -152,14 +198,21 @@ export default function TrangLamBai() {
         }
       });
     return () => { huy = true; };
-  }, [maKT, ketThuc]);
+  }, [maKT, ketThuc, dongBoGio]);
 
   // Đồng hồ và tự lưu định kỳ.
   useEffect(() => {
     if (manHinh.loai !== "lam_bai") return undefined;
-    const dongHo = window.setInterval(() => setNow(Date.now()), 1000);
+    const dongHo = window.setInterval(() => setTick(performance.now()), 250);
     const luu = window.setInterval(() => void guiLo(), CHU_KY_LUU_MS);
-    return () => { window.clearInterval(dongHo); window.clearInterval(luu); };
+    // Quay lại tab (hoặc máy thức dậy sau sleep): đồng bộ lại hạn và giờ máy chủ ngay.
+    const khiHien = () => { if (document.visibilityState === "visible") void guiLo(true); };
+    document.addEventListener("visibilitychange", khiHien);
+    return () => {
+      window.clearInterval(dongHo);
+      window.clearInterval(luu);
+      document.removeEventListener("visibilitychange", khiHien);
+    };
   }, [manHinh.loai, guiLo]);
 
   /** Nộp bài kèm các thay đổi chưa gửi; dùng cả khi hết giờ. */
@@ -167,9 +220,13 @@ export default function TrangLamBai() {
     if (!bai || !maKT || daKetThuc.current) return;
     setDangNop(true);
     setLoiNop(null);
-    const lo = [...choLuu.current.values()];
+    // Gộp lô đang gửi (chưa được xác nhận) với thay đổi mới hơn đang chờ, theo từng câu.
+    const gom = new Map<number, ThayDoiTraLoi>();
+    for (const td of loDangGui.current) gom.set(td.ttCau, td);
+    for (const td of choLuu.current.values()) gom.set(td.ttCau, gop(gom.get(td.ttCau), td));
+    const lo = [...gom.values()];
     try {
-      const ketQua = await toiApi.nop(maKT, { soThuTuLo: Date.now(), thayDoi: lo });
+      const ketQua = await toiApi.nop(maKT, { soThuTuLo: soLoMoi(), thayDoi: lo });
       daKetThuc.current = true;
       choLuu.current = new Map();
       ghiChoLuu(bai.maBL, choLuu.current);
@@ -181,16 +238,24 @@ export default function TrangLamBai() {
     } finally {
       setDangNop(false);
     }
-  }, [bai, maKT]);
+  }, [bai, maKT, soLoMoi]);
 
-  // Hết giờ theo đồng hồ máy chủ: nộp ngay (máy chủ tự quyết định nhận lô cuối hay thu bài).
-  // Mất mạng thì thử lại tối đa mỗi 5 giây.
+  useEffect(() => { layKetQuaKhiDong.current = () => void nopBai(); }, [nopBai]);
+
+  // Hết giờ theo giờ máy chủ ước tính: hỏi lại máy chủ trước (có thể đã được cộng giờ), chỉ nộp khi
+  // máy chủ xác nhận đã hết hạn hoặc không hỏi được. Thử lại tối đa mỗi 5 giây.
   useEffect(() => {
-    if (manHinh.loai !== "lam_bai" || hanNop <= 0 || conLaiGiay > 0 || dangNop) return;
-    if (now - lanNopTuDong.current < 5000) return;
-    lanNopTuDong.current = now;
-    void nopBai();
-  }, [manHinh.loai, hanNop, conLaiGiay, dangNop, nopBai, now]);
+    if (manHinh.loai !== "lam_bai" || hanNop <= 0 || conLaiMs > 0 || dangNop) return;
+    if (tick - lanNopTuDong.current < 5000) return;
+    if (dangGui.current) return; // Đợi lần lưu đang chạy xong rồi mới hỏi lại máy chủ.
+    lanNopTuDong.current = tick;
+    void (async () => {
+      const kq = await guiLo(true);
+      if (daKetThuc.current) return;
+      if (kq && kq.hanNop > kq.gioServer) return;
+      await nopBai();
+    })();
+  }, [manHinh.loai, hanNop, conLaiMs, dangNop, nopBai, guiLo, tick]);
 
   // Cảnh báo khi đóng tab hoặc tải lại trang giữa giờ thi.
   useEffect(() => {
@@ -199,6 +264,8 @@ export default function TrangLamBai() {
     window.addEventListener("beforeunload", chan);
     return () => window.removeEventListener("beforeunload", chan);
   }, [manHinh.loai]);
+
+  const tieuDeCau = useRef<HTMLHeadingElement>(null);
 
   const ghiThayDoi = useCallback((td: ThayDoiTraLoi) => {
     choLuu.current.set(td.ttCau, gop(choLuu.current.get(td.ttCau), td));
@@ -242,8 +309,15 @@ export default function TrangLamBai() {
       }
       const i = Math.max("abcd".indexOf(event.key.toLowerCase()), "1234".indexOf(event.key));
       if (i >= 0) chonPhuongAn(cauHienTai, CHU_CAI[i]);
-      else if (event.key === "ArrowRight") chuyenCau(cauHienTai + 1);
-      else if (event.key === "ArrowLeft") chuyenCau(cauHienTai - 1);
+      else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        // Chặn điều hướng mặc định của nhóm radio, nếu không trình duyệt tự chọn phương án ở câu mới.
+        event.preventDefault();
+        chuyenCau(cauHienTai + (event.key === "ArrowRight" ? 1 : -1));
+        if (event.target instanceof HTMLInputElement && event.target.type === "radio") {
+          event.target.blur();
+          window.requestAnimationFrame(() => tieuDeCau.current?.focus());
+        }
+      }
     }
     window.addEventListener("keydown", xuLyPhim);
     return () => window.removeEventListener("keydown", xuLyPhim);
@@ -334,7 +408,7 @@ export default function TrangLamBai() {
                 </button>
               </div>
 
-              <h1 id="pt-noi-dung"><NoiDungCoHinh hinhAnh={cau.hinhAnh} noiDung={cau.noiDung} viTri="NOIDUNG" /></h1>
+              <h1 id="pt-noi-dung" ref={tieuDeCau} tabIndex={-1}><NoiDungCoHinh hinhAnh={cau.hinhAnh} noiDung={cau.noiDung} viTri="NOIDUNG" /></h1>
 
               <fieldset className="pt-answers">
                 <legend className="sr-only">Chọn một phương án</legend>
